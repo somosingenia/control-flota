@@ -103,7 +103,7 @@
         '#flota-login .fl-by{font-size:12px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.6);margin:0 0 18px}#flota-login .fl-by i{font-style:normal;color:#fff;letter-spacing:0}#flota-login .fl-by i s{text-decoration:none;font-weight:300}#flota-login .fl-by i u{text-decoration:none;font-weight:700}' +
         '#flota-login p{margin:0 0 20px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.45}' +
         '#flota-login label{display:block;font:600 11px/1 Sora,Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:0 0 8px 6px}' +
-        '#flota-login input{width:100%;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;transition:border-color .2s,background .2s,box-shadow .2s}' +
+        '#flota-login .fl-h{margin:-2px 0 8px 6px;font-size:12px;line-height:1.4;color:rgba(255,255,255,.55)}#flota-login input{width:100%;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;transition:border-color .2s,background .2s,box-shadow .2s}' +
         '#flota-login input:focus{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
         '#flota-login #fl-e{min-height:20px;margin:-2px 0 10px 6px;color:#ff8a92;font-size:13px;font-weight:600}' +
         '#flota-login button{width:100%;min-height:54px;border:0;border-radius:999px;background:#fff;color:#04152b;font:600 15px Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);transition:transform .15s,opacity .2s}#flota-login button:active{transform:scale(.98)}#flota-login button:disabled{opacity:.6}' +
@@ -117,6 +117,7 @@
       '<div class="fl-t"><b>Control</b> de flota</div>' +
       '<div class="fl-by">by <i><s>iNGEN</s><u>IA</u></i></div><p>Entrá con tu nombre y la clave que te dieron.</p>' +
       '<label for="fl-n">Tu nombre</label>' +
+      '<div class="fl-h">Escribí el tuyo (por ejemplo, Gonza). Queda registrado en el historial para saber quién hizo cada cambio.</div>' +
       '<input id="fl-n" type="text" autocomplete="name" value="' + esc(ls('flota-nombre') || '') + '">' +
       '<label for="fl-c">Clave</label>' +
       '<input id="fl-c" type="password" autocomplete="current-password">' +
