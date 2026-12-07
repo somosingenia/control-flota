@@ -94,17 +94,34 @@
   function cerrarSesion() { S.clave = null; S.rol = null; S.cargado = false; S.ver = null; ls('flota-clave', null); }
   function mostrarLogin(msg, resolver) {
     var viejo = document.getElementById('flota-login'); if (viejo) viejo.remove();
+    if (!document.getElementById('flota-login-css')) {
+      var st = document.createElement('style'); st.id = 'flota-login-css';
+      st.textContent =
+        '#flota-login{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;overflow:auto;font-family:Sora,Montserrat,system-ui,sans-serif;color:#fff;background:radial-gradient(900px 600px at 15% 0%,#1560b8 0%,rgba(21,96,184,0) 60%),radial-gradient(700px 500px at 100% 100%,rgba(230,57,70,.28),rgba(230,57,70,0) 60%),#04152b}' +
+        '#flota-login form{width:100%;max-width:400px;box-sizing:border-box;padding:30px 26px 26px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}' +
+        '#flota-login .fl-t{font-weight:300;font-size:clamp(28px,8vw,36px);letter-spacing:-.04em;line-height:1.05;margin-bottom:6px}#flota-login .fl-t b{font-weight:700}' +
+        '#flota-login .fl-by{font-size:12px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.6);margin:0 0 18px}#flota-login .fl-by i{font-style:normal;color:#fff;letter-spacing:0}#flota-login .fl-by i s{text-decoration:none;font-weight:300}#flota-login .fl-by i u{text-decoration:none;font-weight:700}' +
+        '#flota-login p{margin:0 0 20px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.45}' +
+        '#flota-login label{display:block;font:600 11px/1 Sora,Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:0 0 8px 6px}' +
+        '#flota-login input{width:100%;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;transition:border-color .2s,background .2s,box-shadow .2s}' +
+        '#flota-login input:focus{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
+        '#flota-login #fl-e{min-height:20px;margin:-2px 0 10px 6px;color:#ff8a92;font-size:13px;font-weight:600}' +
+        '#flota-login button{width:100%;min-height:54px;border:0;border-radius:999px;background:#fff;color:#04152b;font:600 15px Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);transition:transform .15s,opacity .2s}#flota-login button:active{transform:scale(.98)}#flota-login button:disabled{opacity:.6}' +
+        '@keyframes flIn{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}' +
+        '#flota-login form{animation:flIn .8s cubic-bezier(.2,.8,.2,1) .25s both}html.sp-on #flota-login form{animation-play-state:paused}' +
+        '@media (prefers-reduced-motion:reduce){#flota-login form{animation:none}}';
+      document.head.appendChild(st);
+    }
     var el = document.createElement('div'); el.id = 'flota-login';
-    el.setAttribute('style', 'position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 600px at 20% 0%,#1560b8,#071f3f 55%,#04152b);font-family:Montserrat,system-ui,sans-serif;color:#0b1f3a');
-    el.innerHTML = '<form style="width:100%;max-width:380px;background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)" autocomplete="off">' +
-      '<div style="font-weight:300;font-size:30px;letter-spacing:-.04em;line-height:1.05;margin-bottom:4px"><b style="font-weight:700">Control</b> de flota</div>' +
-      '<div style="font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#566a86;margin:0 0 16px">by <span style="font-family:Montserrat,sans-serif;color:#0b1f3a;letter-spacing:0;text-transform:none"><span style="font-weight:300">iNGEN</span><span style="font-weight:700">IA</span></span></div><p style="margin:0 0 18px;color:#566a86;font-size:14px;line-height:1.4">Entrá con tu nombre y la clave que te dieron.</p>' +
-      '<label style="display:block;font:600 11px/1 Montserrat,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#566a86;margin-bottom:6px">Tu nombre</label>' +
-      '<input id="fl-n" type="text" autocomplete="name" style="width:100%;height:52px;padding:0 14px;border-radius:12px;border:1px solid #d8e1ee;background:#f4f7fc;font-size:16px;margin-bottom:14px;box-sizing:border-box" value="' + esc(ls('flota-nombre') || '') + '">' +
-      '<label style="display:block;font:600 11px/1 Montserrat,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#566a86;margin-bottom:6px">Clave</label>' +
-      '<input id="fl-c" type="password" autocomplete="current-password" style="width:100%;height:52px;padding:0 14px;border-radius:12px;border:1px solid #d8e1ee;background:#f4f7fc;font-size:16px;box-sizing:border-box">' +
-      '<div id="fl-e" style="min-height:20px;margin:10px 0 4px;color:#b3202a;font-size:13px;font-weight:600">' + esc(msg || '') + '</div>' +
-      '<button id="fl-b" type="submit" style="width:100%;min-height:50px;border:0;border-radius:999px;background:#0a55c8;color:#fff;font:600 15px Montserrat,sans-serif;cursor:pointer">Entrar</button></form>';
+    el.innerHTML = '<form autocomplete="off">' +
+      '<div class="fl-t"><b>Control</b> de flota</div>' +
+      '<div class="fl-by">by <i><s>iNGEN</s><u>IA</u></i></div><p>Entrá con tu nombre y la clave que te dieron.</p>' +
+      '<label for="fl-n">Tu nombre</label>' +
+      '<input id="fl-n" type="text" autocomplete="name" value="' + esc(ls('flota-nombre') || '') + '">' +
+      '<label for="fl-c">Clave</label>' +
+      '<input id="fl-c" type="password" autocomplete="current-password">' +
+      '<div id="fl-e">' + esc(msg || '') + '</div>' +
+      '<button id="fl-b" type="submit">Entrar</button></form>';
     document.body.appendChild(el);
     var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
     (el.querySelector('#fl-n').value ? el.querySelector('#fl-c') : el.querySelector('#fl-n')).focus();
