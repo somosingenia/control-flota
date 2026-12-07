@@ -299,7 +299,7 @@ table.t { width: 100%; border-collapse: collapse; min-width: 880px; }
 .dock { position: sticky; bottom: 14px; z-index: 20; margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; border-radius: 18px; color: #fff; background: linear-gradient(135deg, var(--navy-900), #0a3a72); box-shadow: 0 18px 36px -14px rgba(4,21,43,.8); border: 1px solid rgba(255,255,255,.14); }
 .dock .tx { flex: 1; min-width: 160px; font-size: 14px; }
 .dock .tx b { font: 700 20px var(--font-display); margin-right: 6px; }
-@media (max-width: 860px) { .dock { bottom: 84px; } }
+@media (max-width: 860px) { .dock { bottom: 100px; } }
 .ro-banner { padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); margin-bottom: 14px; font-size: 14px; }
 
 /* ───────── Reglas ───────── */
@@ -426,14 +426,20 @@ body { background: var(--bg-grad); background-attachment: fixed; }
 
 /* Barra inferior flotante en píldora; la pestaña activa es un círculo rojo */
 @media (max-width: 1000px) {
-  .tabbar { left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 8px; border-radius: 999px; border: 1px solid var(--glass-line);
+  .tabbar { left: 14px; right: 14px; bottom: 12px; padding: 8px; border-radius: 999px; border: 1px solid var(--glass-line);
     background: var(--tab-bg); box-shadow: 0 22px 44px -18px rgba(7,31,63,.55), 0 1px 0 rgba(255,255,255,.7) inset; }
-  .tabbar a { padding: 7px 0 6px; border-radius: 999px; gap: 2px; font-size: 10.5px; }
+  .tabbar a { padding: 9px 0 8px; border-radius: 999px; gap: 3px; font-size: 11px; position: relative; z-index: 1; transition: color .3s; }
   .tabbar a[aria-current="page"]::before { display: none; }
-  .tabbar a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, #f0444d, #d62839); box-shadow: 0 12px 22px -10px rgba(229,52,61,.9); }
+  .tabbar a[aria-current="page"] { color: #fff; background: none; box-shadow: none; }
+  .tab-pill { position: absolute; z-index: 0; top: 8px; bottom: 8px; left: 0; width: 0; border-radius: 999px; background: linear-gradient(135deg, #f0444d, #d62839); box-shadow: 0 12px 22px -10px rgba(229,52,61,.9); opacity: 0; will-change: transform, width; }
+  .tab-pill.lista { opacity: 1; }
+  .tab-pill.anima { transition: transform .5s cubic-bezier(.3,1.07,.4,1), width .5s cubic-bezier(.3,1.07,.4,1); }
+  .tab-pill.estira { animation: tabEstira .5s cubic-bezier(.3,0,.3,1); }
+  @keyframes tabEstira { 0%,100% { scale: 1 1; } 35% { scale: 1.12 .9; } }
+  @media (prefers-reduced-motion: reduce) { .tab-pill.anima { transition: none; } .tab-pill.estira { animation: none; } }
   .hero, .ficha-hero { margin-left: 10px; margin-right: 10px; border-radius: 30px; }
   .hero .wrap, .hero-in { padding-left: 20px; padding-right: 20px; }
-  .foot { padding-bottom: 112px; }
+  .foot { padding-bottom: 124px; }
 }
 
 /* ═════════ Diseño "Cinemático" ═════════
@@ -492,7 +498,7 @@ body::before { content: ""; position: fixed; width: 520px; height: 520px; border
   .hero .eyebrow { padding-left: .28em; font-size: clamp(10px, calc(var(--u) * 3), 12px); }
   .nr { justify-content: center; flex-wrap: nowrap; gap: calc(var(--u) * 3.4); margin-top: calc(var(--u) * 6); }
   .bn { font-size: calc(var(--u) * 40); }
-  .bt { font-size: calc(var(--u) * 7.8); padding-bottom: calc(var(--u) * 1.4); text-align: left; }
+  .bt { font-size: calc(var(--u) * 6.4); padding-bottom: calc(var(--u) * 1.4); text-align: left; }
   .rg { display: none; }
   .bar2 { display: block; padding-top: calc(var(--u) * 6); border-top: 1px solid var(--c-sep); }
 }
@@ -563,7 +569,7 @@ body::before { content: ""; position: fixed; width: 520px; height: 520px; border
   .bar { flex-direction: column; align-items: stretch; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .seg button { padding: 11px 4px; font-size: 12.5px; white-space: nowrap; min-width: 0; }
-  .foot { padding-bottom: 112px; }
+  .foot { padding-bottom: 124px; }
 }
 @media (max-width: 340px) { .icon-btn { display: none; } .top .wrap { gap: 10px; } }
 /* ═════════ Diseño Cinemático en el resto del panel ═════════ */
@@ -700,7 +706,7 @@ body::before { content: ""; position: fixed; width: 520px; height: 520px; border
 @media (max-width: 300px) { .dock .tx span { display: none; } }
 
 /* Texto grande del sistema (accesibilidad): nada de nowrap rígido, todo puede crecer o bajar de línea */
-.bt, .sec-h h2 { white-space: normal; overflow-wrap: anywhere; }
+.bt, .sec-h h2 { white-space: normal; overflow-wrap: break-word; word-break: normal; min-width: 0; }
 .bn { max-width: 100%; }
 .seg { flex-wrap: wrap; }
 .seg button { flex: 1 1 auto; min-width: 0; overflow: visible; text-overflow: clip; }
@@ -1444,7 +1450,25 @@ function navegacion() {
   var activo = S.vista === 'ficha' ? 'flota' : S.vista;
   var items = VISTAS.map(function (v) { return '<a href="#' + v.id + '"' + (activo === v.id ? ' aria-current="page"' : '') + '>' + v.nombre + '</a>'; }).join('');
   document.getElementById('nav').innerHTML = items;
-  document.getElementById('tabbar').innerHTML = VISTAS.map(function (v) { return '<a href="#' + v.id + '"' + (activo === v.id ? ' aria-current="page"' : '') + '>' + ICON[v.id] + '<span>' + v.nombre + '</span></a>'; }).join('');
+  var tb = document.getElementById('tabbar');
+  if (!tb.querySelector('.tab-pill')) {
+    tb.innerHTML = '<i class="tab-pill" aria-hidden="true"></i>' + VISTAS.map(function (v) { return '<a href="#' + v.id + '">' + ICON[v.id] + '<span>' + v.nombre + '</span></a>'; }).join('');
+    if (window.ResizeObserver) new ResizeObserver(function () { moverPildora(false); }).observe(tb);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moverPildora(false); });
+  }
+  var links = tb.querySelectorAll('a');
+  VISTAS.forEach(function (v, i) { if (activo === v.id) links[i].setAttribute('aria-current', 'page'); else links[i].removeAttribute('aria-current'); });
+  moverPildora(tb.querySelector('.tab-pill').classList.contains('lista'));
+}
+/* La píldora roja es un solo elemento que se desliza (con rebote) hasta la pestaña activa. */
+function moverPildora(animar) {
+  var tb = document.getElementById('tabbar'), pill = tb && tb.querySelector('.tab-pill'), a = tb && tb.querySelector('a[aria-current="page"]');
+  if (!pill || !a || !a.offsetWidth) return;
+  var x = a.offsetLeft, w = a.offsetWidth, antes = pill.getAttribute('data-x');
+  pill.classList.toggle('anima', !!animar);
+  pill.style.width = w + 'px'; pill.style.transform = 'translateX(' + x + 'px)'; pill.setAttribute('data-x', x);
+  pill.classList.add('lista');
+  if (animar && antes !== null && String(x) !== antes) { pill.classList.remove('estira'); void pill.offsetWidth; pill.classList.add('estira'); }
 }
 
 /* ───────── modales ───────── */
