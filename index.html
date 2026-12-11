@@ -742,6 +742,152 @@ body::before { content: ""; position: fixed; width: 520px; height: 520px; border
   .rg svg { width: clamp(240px, 26cqw, 420px); }
   .rtx b { font-size: clamp(54px, 7cqw, 84px); }
 }
+
+/* ───────── Recorrido guiado y Ayuda ───────── */
+.tour { position: fixed; inset: 0; z-index: 120; pointer-events: none; touch-action: none; }
+.tour-sh { position: fixed; pointer-events: auto; touch-action: none; background: transparent; }
+.tour-spot { position: fixed; left: 50%; top: 50%; width: 0; height: 0; border-radius: 22px; pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgba(3,14,30,.74);
+  transition: left .65s cubic-bezier(.65,0,.35,1), top .65s cubic-bezier(.65,0,.35,1), width .65s cubic-bezier(.65,0,.35,1), height .65s cubic-bezier(.65,0,.35,1), border-radius .65s, box-shadow .5s; }
+.tour.enter .tour-spot { box-shadow: 0 0 0 200vmax rgba(3,14,30,0); }
+.tour-spot::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid #6fb1ff; opacity: 0; transition: opacity .4s; animation: tourRing 1.8s ease-out infinite; }
+.tour-spot.on::after { opacity: 1; }
+.tour-spot.tap::after { border-color: #ff5a63; animation-duration: 1.1s; }
+@keyframes tourRing { 0% { box-shadow: 0 0 0 0 rgba(111,177,255,.55); } 100% { box-shadow: 0 0 0 16px rgba(111,177,255,0); } }
+.tour-spot.tap::after { animation-name: tourRingTap; }
+@keyframes tourRingTap { 0% { box-shadow: 0 0 0 0 rgba(255,90,99,.65); } 100% { box-shadow: 0 0 0 18px rgba(255,90,99,0); } }
+
+.tour-card { position: fixed; pointer-events: auto; width: min(400px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface); color: var(--text);
+  border-radius: 24px; padding: 16px 18px 16px; border: 1px solid var(--line);
+  box-shadow: 0 28px 70px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.04);
+  transition: left .6s cubic-bezier(.65,0,.35,1), top .6s cubic-bezier(.65,0,.35,1), opacity .3s, transform .45s cubic-bezier(.22,1,.36,1); }
+.tour-card.hid { opacity: 0; transform: translateY(14px) scale(.97); pointer-events: none; }
+.tc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tc-step { font: 700 12px/1.2 var(--font-body); color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
+.tc-skip { font: 600 13px var(--font-body); color: var(--muted); padding: 8px 6px; min-height: 40px; background: none; border: 0; cursor: pointer; }
+.tc-skip:hover { color: var(--text); }
+.tc-prog { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--text) 12%, transparent); margin: 6px 0 14px; overflow: hidden; }
+.tc-prog i { display: block; height: 100%; background: linear-gradient(90deg, #ff4650, #ff7a82); border-radius: 4px; transition: width .6s cubic-bezier(.65,0,.35,1); }
+.tour-card h3 { margin: 0 0 6px; font: 600 19px/1.2 var(--font-display); letter-spacing: -.02em; overflow-wrap: break-word; }
+.tour-card p { margin: 0; font: 400 14.5px/1.5 var(--font-body); color: var(--muted); overflow-wrap: break-word; }
+.tour-card p b { color: var(--text); font-weight: 600; }
+.tc-try { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #ff4650 12%, transparent); border: 1px solid color-mix(in srgb, #ff4650 35%, transparent); font: 600 13.5px/1.35 var(--font-body); color: var(--text); }
+.tc-try svg { width: 20px; height: 20px; flex: none; color: #ff4650; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: tcTap 1.2s ease-in-out infinite; }
+@keyframes tcTap { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(3px) scale(.92); } }
+.tc-nav { display: flex; gap: 10px; margin-top: 14px; }
+.tc-nav .btn { flex: 1; min-height: 46px; justify-content: center; }
+.tour-card .tc-anim > * { animation: tcIn .55s cubic-bezier(.22,1,.36,1) both; }
+.tour-card .tc-anim > *:nth-child(2) { animation-delay: .06s; } .tour-card .tc-anim > *:nth-child(3) { animation-delay: .12s; }
+@keyframes tcIn { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+
+.tour-hero { position: fixed; inset: 0; display: grid; place-items: center; padding: 22px; overflow: auto; pointer-events: auto; background: radial-gradient(900px 600px at 80% -10%, rgba(36,110,215,.5), transparent 60%), radial-gradient(700px 500px at 0% 100%, rgba(229,52,61,.22), transparent 60%), rgba(4,17,36,.94); animation: fade .5s both; }
+.tour-hero .th-box { position: relative; width: min(430px, 100%); text-align: center; color: #fff; }
+.tour-hero h2 { font: 300 clamp(28px, 8.5vw, 38px)/1.08 var(--font-display); letter-spacing: -.04em; margin: 20px 0 10px; overflow-wrap: break-word; }
+.tour-hero h2 b { font-weight: 700; }
+.tour-hero p { font: 400 16px/1.5 var(--font-body); color: rgba(255,255,255,.8); margin: 0 0 24px; }
+.tour-hero .btn { width: 100%; min-height: 54px; font-size: 16px; justify-content: center; }
+.tour-hero .btn + .btn { margin-top: 10px; }
+.tour-hero .btn.ghost { background: transparent; color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.28); box-shadow: none; }
+.tour-hero .th-later { display: block; margin: 12px auto 0; color: rgba(255,255,255,.75); font: 500 14px var(--font-body); padding: 10px 14px; min-height: 44px; background: none; border: 0; cursor: pointer; }
+.tour-hero .th-box > * { animation: thIn .8s cubic-bezier(.22,1,.36,1) both; }
+.tour-hero .th-box > *:nth-child(2) { animation-delay: .12s; } .tour-hero .th-box > *:nth-child(3) { animation-delay: .22s; } .tour-hero .th-box > *:nth-child(4) { animation-delay: .32s; } .tour-hero .th-box > *:nth-child(5) { animation-delay: .4s; }
+@keyframes thIn { from { opacity: 0; transform: translateY(26px) scale(.96); filter: blur(6px); } }
+.tour-hero.out { animation: heroOut .4s forwards; }
+@keyframes heroOut { to { opacity: 0; } }
+.th-road { position: relative; width: min(300px, 80%); height: 120px; margin: 0 auto; }
+.th-road svg.camion { position: absolute; left: 50%; bottom: 18px; width: 118px; height: 118px; margin-left: -59px; color: #fff; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 18px 30px rgba(36,110,215,.6)); animation: thTruck 3.2s ease-in-out infinite; }
+.th-road .ln { position: absolute; left: 0; right: 0; bottom: 10px; height: 3px; border-radius: 3px; background: repeating-linear-gradient(90deg, #ff4650 0 22px, transparent 22px 38px); background-size: 76px 3px; animation: thLine 1.1s linear infinite; opacity: .9; }
+@keyframes thLine { to { background-position: -76px 0; } }
+@keyframes thTruck { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.th-logo { height: 30px; width: auto; opacity: .92; margin: 0 auto 4px; display: block; }
+.th-ok { width: 108px; height: 108px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(150deg, #2fd08b, #12905a); box-shadow: 0 24px 60px -16px rgba(39,194,125,.7); }
+.th-ok svg { width: 58px; height: 58px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.th-ok svg path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: thTick .7s .35s cubic-bezier(.65,0,.35,1) forwards; }
+@keyframes thTick { to { stroke-dashoffset: 0; } }
+.th-conf { position: absolute; left: 50%; top: 54px; width: 9px; height: 9px; border-radius: 2px; opacity: 0; animation: thConf 1.5s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes thConf { 0% { opacity: 0; transform: translate(0,0) rotate(0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); } }
+html.touring .rise { opacity: 1 !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none !important; } .th-road svg.camion, .th-road .ln, .tc-try svg { animation: none; } }
+
+/* botón de ayuda en el encabezado */
+#helpBtn { position: relative; }
+#helpBtn[aria-current="page"] { background: #fff; color: #04152b; }
+#helpBtn.nuevo::after { content: ""; position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; border-radius: 50%; background: #ff4650; border: 2px solid var(--surface); animation: helpPulse 1.8s ease-out infinite; }
+@keyframes helpPulse { 0% { box-shadow: 0 0 0 0 rgba(255,70,80,.6); } 100% { box-shadow: 0 0 0 10px rgba(255,70,80,0); } }
+@media (max-width: 340px) { #helpBtn { display: grid !important; } }
+
+/* aviso para retomar el recorrido */
+.tour-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 18px; padding: 14px 16px; border-radius: 22px; background: var(--c-gl, var(--surface)); border: 1px solid var(--c-gb, var(--line)); box-shadow: var(--c-sh, none); }
+.tour-banner .tx { flex: 1 1 220px; min-width: 0; }
+.tour-banner b { display: block; font: 600 15px var(--font-body); margin-bottom: 2px; }
+.tour-banner span { color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.tour-banner .bt { display: flex; flex-wrap: wrap; gap: 8px; }
+.tour-banner .btn { min-height: 44px; }
+
+/* pantalla de Ayuda */
+.ayuda-hero { display: grid; gap: 16px; padding: 22px; border-radius: var(--r-card, 26px); background: var(--c-gl, var(--surface)); border: 1px solid var(--c-gb, var(--line)); box-shadow: var(--c-sh, none); }
+.ayuda-hero h1 { margin: 0; font: 300 clamp(28px, 8vw, 44px)/1.05 var(--font-display); letter-spacing: -.04em; }
+.ayuda-hero h1 b { font-weight: 700; }
+.ayuda-hero p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; max-width: 62ch; }
+.ayuda-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.ayuda-acts .btn { min-height: 48px; }
+.ay-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ay-chips button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--c-gb, var(--line)); background: var(--c-gl, var(--surface-2)); color: var(--text); font: 500 14px var(--font-body); cursor: pointer; white-space: normal; text-align: left; }
+.ay-chips button:hover { border-color: var(--accent); }
+.ay-lb { font: 600 11px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 4px 0 -4px; }
+.ay-search { position: relative; }
+.ay-search .icon { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--muted); pointer-events: none; }
+.ay-search input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 18px 0 46px; border-radius: 999px; border: 1px solid var(--c-gb, var(--line)); background: var(--c-gl, var(--surface)); color: var(--text); font: 400 16px var(--font-body); }
+.ay-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ay-grupo[hidden] { display: none !important; }
+.faq { margin: 0 0 10px; border-radius: 20px; background: var(--c-gl, var(--surface)); border: 1px solid var(--c-gb, var(--line)); overflow: hidden; }
+.faq[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--c-gb, var(--line))); }
+.faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 18px; min-height: 56px; font: 600 15.5px/1.35 var(--font-body); color: var(--text); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .q { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.faq summary .chev { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .25s; margin-right: 4px; }
+.faq[open] summary .chev { transform: rotate(-135deg); }
+.faq .a { padding: 0 18px 18px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.faq .a p { margin: 0 0 10px; }
+.faq .a p b, .faq .a li b { color: var(--text); font-weight: 600; }
+.faq .a ol { margin: 6px 0 12px; padding: 0; counter-reset: p; list-style: none; display: grid; gap: 8px; }
+.faq .a ol li { counter-increment: p; position: relative; padding-left: 36px; min-height: 26px; }
+.faq .a ol li::before { content: counter(p); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font: 700 12.5px var(--font-body); }
+.faq .a .nota { margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--amber) 14%, transparent); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); color: var(--text); font-size: 13.5px; }
+.faq .a .go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.faq .a .go .btn { min-height: 44px; }
+.ay-leyenda { display: grid; gap: 10px; padding: 16px 18px; border-radius: 22px; background: var(--c-gl, var(--surface)); border: 1px solid var(--c-gb, var(--line)); }
+.ay-leyenda .it { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ay-leyenda .it .pill { flex: none; min-width: 98px; justify-content: center; }
+.ay-leyenda .it span.tx { flex: 1 1 200px; min-width: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.ay-vacio { padding: 26px 18px; text-align: center; color: var(--muted); border-radius: 20px; border: 1px dashed var(--c-gb, var(--line)); }
+.ay-contacto { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; padding: 18px; border-radius: 22px; background: var(--c-gl, var(--surface)); border: 1px solid var(--c-gb, var(--line)); margin-top: 22px; }
+.ay-contacto .tx { flex: 1 1 240px; min-width: 0; }
+.ay-contacto b { display: block; font: 600 16px var(--font-body); margin-bottom: 2px; }
+.ay-contacto span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+a.btn { text-decoration: none; }
+.ayuda-acts .btn { flex: 1 1 230px; justify-content: center; }
+.toast { width: max-content; }
+.tour-card { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; }
+.ayuda-hero { min-width: 0; }
+.ayuda-hero > * { min-width: 0; }
+.ayuda-hero h1 { overflow-wrap: break-word; }
+.ayuda-acts .btn { min-width: 0; max-width: 100%; white-space: normal; text-align: center; }
+.ay-lb { font-size: 12px; }
+.top .wrap { min-width: 0; }
+.top .brand { min-width: 0; flex: 0 1 auto; }
+.top .brand img { max-width: 100%; }
+.top .icon-btn { flex: 0 0 auto; }
+.top .chip-user { min-width: 0; flex: 0 1 auto; }
+.top .chip-user .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.top .chip-user .av { flex: 0 0 auto; }
+.faq .a { min-width: 0; overflow-wrap: break-word; }
+.faq .a ol li, .faq .a p, .faq .a .nota { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+.faq .a .go .btn { max-width: 100%; white-space: normal; text-align: center; min-width: 0; }
+.ay-contacto .btn { max-width: 100%; white-space: normal; min-width: 0; }
+.brand .name { min-width: 0; }
+.top .chip-user .nm { max-width: 14ch; }
+
 </style>
 <style id="sp-css">html.sp-on{overflow:hidden}
 #sp{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#04152b;color:#fff;font-family:Sora,Montserrat,system-ui,sans-serif;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;clip-path:inset(0 0 0 0)}
@@ -804,11 +950,12 @@ requestAnimationFrame(tick);s.addEventListener('click',fin);setTimeout(fin,T+350
     <nav class="nav" id="nav" aria-label="Secciones"></nav>
     <span class="grow"></span>
     <div class="chip-user" id="chipUser"></div>
+    <button class="icon-btn" id="helpBtn" type="button" aria-label="Ayuda y recorrido por la app" title="Ayuda"></button>
     <button class="icon-btn" id="themeBtn" aria-label="Cambiar entre tema claro y oscuro" title="Tema"></button>
   </div>
 </header>
 <main id="main" aria-live="polite"></main>
-<footer class="foot">Control de flota · by <span class="ing"><i>iNGEN</i><b>IA</b></span></footer>
+<footer class="foot"><a href="#ayuda" style="color:inherit;text-decoration:underline;text-underline-offset:3px">¿Dudas? Ayuda y recorrido</a><br>Control de flota · by <span class="ing"><i>iNGEN</i><b>IA</b></span></footer>
 <nav class="tabbar" id="tabbar" aria-label="Secciones"></nav>
 <div id="modalRoot"></div>
 <div id="toastRoot" role="status" aria-live="polite"></div>
@@ -1236,7 +1383,7 @@ function vResumen() {
     }).join('');
     return '<a class="rw rise" style="--i:' + i + '" href="#vehiculo-' + esc(g.v.movil) + '"><div class="rl"><div><div class="rid">' + esc(g.v.movil) + '</div><div class="rm">' + esc(g.v.modelo) + ' <span>· ' + esc(tipoNombre(g.v.tipo)) + '</span></div></div><div class="rsm">' + res + '</div></div><div class="rr">' + ctl + '</div></a>';
   }
-  return hero + '<div class="wrap pull">' +
+  return hero + '<div class="wrap pull">' + bannerTour() +
     '<div class="sec-h"><h2>Requieren atención</h2><span class="ct">' + at.length + ' ' + (at.length === 1 ? 'control' : 'controles') + '</span></div>' + barraFiltros() +
     (at.length ? '<div class="rows">' + grupos.map(filaVeh).join('') + '</div>' :
       '<div class="vacio"><b>Todo al día</b>No hay controles vencidos ni por vencer' + (S.q || S.filtro !== 'todos' ? ' con este filtro.' : '.') + '</div>') +
@@ -1403,7 +1550,8 @@ function render() {
   var main = document.getElementById('main');
   var act = document.activeElement, actId = act && act.id, ss = act && act.selectionStart, se = act && act.selectionEnd;
   var html;
-  if (S.sinDb) html = '<div class="wrap" style="padding:40px 20px"><div class="err-box"><b>Esta vista no puede guardar datos.</b><p>Abrí la app desde tu cuenta de Claude para ver y cargar la flota.</p></div></div>';
+  if (S.vista === 'ayuda') html = vAyuda();
+  else if (S.sinDb) html = '<div class="wrap" style="padding:40px 20px"><div class="err-box"><b>Esta vista no puede guardar datos.</b><p>Abrí la app desde tu cuenta de Claude para ver y cargar la flota.</p></div></div>';
   else if (S.error) html = '<div class="wrap" style="padding:40px 20px"><div class="err-box"><b>No se pudieron leer los datos.</b><p>' + esc(S.error) + '</p></div></div>';
   else if (S.cargando) html = '<div class="wrap" style="padding:40px 20px"><div class="grid-cards"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>' + (S.lento ? '<p style="color:var(--muted);margin-top:16px">Está tardando más de lo normal en conectar. Revisá la conexión de internet.</p>' : '') + '</div>';
   else if (!S.vehiculos.length) html = '<div class="wrap" style="padding:40px 20px"><div class="vacio"><b>Todavía no hay vehículos cargados</b>Cuando se cargue la flota inicial va a aparecer acá.</div></div>';
@@ -1416,8 +1564,10 @@ function render() {
   main.innerHTML = html;
   balancear();
   navegacion();
+  ayudaBoton();
   if (animar) post();
   animar = false;
+  tourAuto();
   if (actId) { var el = document.getElementById(actId); if (el) { el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, se); } catch (e) {} } }
 }
 
@@ -1466,6 +1616,8 @@ function navegacion() {
 /* La píldora roja es un solo elemento que se desliza (con rebote) hasta la pestaña activa. */
 function moverPildora(animar) {
   var tb = document.getElementById('tabbar'), pill = tb && tb.querySelector('.tab-pill'), a = tb && tb.querySelector('a[aria-current="page"]');
+  if (pill && !a) { pill.style.opacity = '0'; return; }
+  if (pill) pill.style.opacity = '';
   if (!pill || !a || !a.offsetWidth) return;
   var x = a.offsetLeft, w = a.offsetWidth, antes = pill.getAttribute('data-x');
   pill.classList.toggle('anima', !!animar);
@@ -1850,7 +2002,7 @@ iconoTema();
 function ruta() {
   var h = (location.hash || '#resumen').slice(1);
   if (h.indexOf('vehiculo-') === 0) { S.vista = 'ficha'; S.movil = h.slice(9); }
-  else if (['resumen', 'flota', 'recorrida', 'reglas'].indexOf(h) >= 0) S.vista = h;
+  else if (['resumen', 'flota', 'recorrida', 'reglas', 'ayuda'].indexOf(h) >= 0) S.vista = h;
   else S.vista = 'resumen';
   animar = true; window.scrollTo(0, 0); render();
 }
@@ -1898,6 +2050,379 @@ async function arrancar() {
     render(); resolverNombres();
   }, function () {});
 }
+/* ═════════ Recorrido guiado + Ayuda ═════════
+   Va dentro del mismo cierre que la app: usa S, F, vehiculo(), abrirModal(), modalLectura(), modalService(), etc. */
+var WSP_NUM = '5493425969853';
+var TOUR = { on: false, i: 0, steps: [], el: null, busy: false, sec: null, modal: false, demo: null, desde: null };
+var SECCIONES = { resumen: 'Resumen', flota: 'Flota', ficha: 'Ficha del vehículo', recorrida: 'Recorrida', reglas: 'Reglas', cierre: 'Ayuda' };
+var ICO_TAP = '<svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 11v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>';
+ICON.help = '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17.2h.01"/></svg>';
+ICON.play = '<svg class="icon" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>';
+ICON.chat = '<svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+
+function tourKey() { return 'flota-tour-v1:' + (S.yo || S.yoNombre || 'anon'); }
+function tourEstado() { try { return localStorage.getItem(tourKey()); } catch (e) { return '1'; } }
+function tourMarcar(v) { try { localStorage.setItem(tourKey(), v); } catch (e) {} }
+function esMovil() { return window.innerWidth <= 1000; }
+function nombreCorto() { return (S.yoNombre || '').trim().split(/\s+/)[0] || ''; }
+function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+/* el vehículo de ejemplo es el que tiene más datos cargados */
+function vehiculoDemo() {
+  var mejor = null, pts = -1;
+  S.vehiculos.forEach(function (v) {
+    var p = F.todo(v).filter(function (c) { return c.estado !== 'sin' && c.estado !== 'omitido'; }).length + (v.grua && v.grua.tiene === true ? 1 : 0) + (v.conHoras ? 1 : 0);
+    if (p > pts) { pts = p; mejor = v; }
+  });
+  return mejor ? mejor.movil : null;
+}
+
+function tourPasos(dm) {
+  var mob = esMovil(), a = Math.round(F.ALERTA * 100);
+  var fh = dm ? '#vehiculo-' + dm : '#flota';
+  return [
+    { hero: 'intro' },
+    { sec: 'resumen', hash: '#resumen', sel: '.hero .hs', t: 'Así está toda la flota', d: 'Este número es lo primero que tenés que mirar: cuántos controles están <b>vencidos</b> hoy. Si no hay ninguno, te muestra los que están por vencer.' },
+    { sec: 'resumen', hash: '#resumen', sel: '.kpis', t: 'Los cuatro estados', d: '<b>Vencido</b> (rojo): ya se pasó. <b>Por vencer</b> (amarillo): falta poco, la app avisa cuando queda el ' + a + '% del intervalo. <b>Al día</b> (verde). <b>Sin datos</b> (gris): todavía falta cargar algo para poder calcularlo.' },
+    { sec: 'resumen', hash: '#resumen', sel: '.pull .bar', t: 'Filtrá y buscá', d: 'Elegí <b>Camiones</b> o <b>Camionetas</b>, o escribí un móvil, un modelo o el número de grúa para encontrarlo al toque.' },
+    { sec: 'resumen', hash: '#resumen', sel: '.rows .rw', t: 'Cada vehículo, con lo que le vence', d: 'Las barras muestran cuánto falta para cada control. <b>Tocá un vehículo</b> y se abre su ficha completa.' },
+    { sec: 'resumen', hash: '#resumen', sel: '.sin-list', t: 'Falta cargar datos', d: 'Estos vehículos todavía no tienen todo cargado. Entrá en cada uno y completalo con <b>Editar datos</b>: ahí anotás cuándo se hizo cada service.' },
+    { sec: 'resumen', hash: '#resumen', sel: mob ? '#tabbar' : '#nav', act: 'a', t: 'Moverte por la app', d: (mob ? 'Abajo' : 'Arriba') + ' están las cuatro secciones: <b>Resumen, Flota, Recorrida y Reglas</b>. Cada una tiene su recorrido.', probar: 'Probá tocando «Flota»' },
+    { sec: 'flota', hash: '#flota', sel: '.tabla-wrap, .flota-cards', t: 'Toda la flota en una pantalla', d: 'Cada vehículo con sus km, sus horas y cómo viene cada control (motor, engrase, caja y grúa). <b>Tocá uno</b> para ver el detalle.' },
+    { sec: 'flota', hash: '#flota', sel: '[data-accion="nuevo-vehiculo"]', t: 'Sumar un vehículo', d: 'Con este botón cargás un vehículo nuevo con los datos que tengas. Lo que falte se completa después.' },
+    { sec: 'ficha', hash: fh, sel: '.ficha-hero .fh .id', t: 'La ficha de cada vehículo', d: 'Acá está todo de un móvil: números actuales, controles e historial. Miramos el <b>' + (dm || '') + '</b> como ejemplo.' },
+    { sec: 'ficha', hash: fh, sel: '.odos', t: 'Los números actuales', d: 'Kilómetros, horas de motor y horas de grúa, como el tablero. Siempre muestran la <b>última lectura cargada</b> y su fecha.' },
+    { sec: 'ficha', hash: fh, sel: '.acts', t: 'Tres botones para trabajar', d: '<b>Cargar lectura</b>: anotar km y horas nuevos. <b>Registrar service</b>: dejar anotado un aceite, engrase o service de grúa. <b>Editar datos</b>: corregir cualquier dato del vehículo.' },
+    { sec: 'ficha', hash: fh, modal: 'lectura', sel: '.sheet .row2', t: 'Cargar lectura', d: 'Escribís solo lo que midiste: km, horas motor, horas grúa. Lo que dejes vacío no se toca. <b>Esto es un ejemplo: no se guarda nada.</b>' },
+    { sec: 'ficha', hash: fh, modal: 'service', sel: '#s-t', t: 'Registrar service', d: 'Elegís qué se hizo (Service Motor, Engrase, grúa…), la fecha y los números. Si en el Service Motor también hiciste <b>caja y diferencial</b>, tildás la casilla que aparece.' },
+    { sec: 'ficha', hash: fh, modal: 'service', sel: '#s-prev', t: 'El próximo, calculado solo', d: 'Antes de confirmar te muestra cuándo toca el siguiente: último + intervalo de la regla, lo que pase primero entre km y horas.' },
+    { sec: 'ficha', hash: fh, sel: '.grid-cards .card', t: 'Los controles del vehículo', d: 'Ordenados de lo más urgente a lo menos. Cada uno dice cuánto <b>falta</b> (o cuánto se pasó), cuándo fue el último y cuál es el próximo.' },
+    { sec: 'ficha', hash: fh, sel: '.hist, main .vacio', t: 'Historial', d: 'Cada lectura, service y corrección queda anotado con <b>fecha y quién lo cargó</b>. Así siempre sabés qué pasó y cuándo.' },
+    { sec: 'recorrida', hash: '#recorrida', sel: '.rec', t: 'La recorrida semanal', d: 'Para cargar todo de una vez: un casillero por vehículo. <b>Escribí solo los que cambiaron</b> y dejá vacío el resto. Si un número es menor al último, te avisa y te pide confirmar.' },
+    { sec: 'recorrida', hash: '#recorrida', sel: '.dock', t: 'Guardar todo junto', d: 'Abajo te cuenta cuántos vehículos tienen lectura nueva. Al tocar <b>Guardar</b> se cargan todos. Ojo: <b>hasta que no guardes, los números no quedan guardados</b>.' },
+    { sec: 'reglas', hash: '#reglas', sel: '.rule', t: 'Las reglas de mantenimiento', d: 'Cada tipo de vehículo tiene sus intervalos: cada cuántos km u horas toca el aceite, el engrase, la caja y la grúa. Acá los ves todos.' },
+    { sec: 'reglas', hash: '#reglas', sel: '[data-accion="editar-perfil"]', t: 'Cambiar un intervalo', d: 'Tocás <b>Editar</b>, cambiás el número y se recalcula todo lo de ese tipo de vehículo. Si el cambio es para un solo móvil, se hace en su ficha.' },
+    { sec: 'cierre', hash: '#resumen', sel: '#themeBtn', t: 'Modo claro y oscuro', d: 'Cambiá cómo se ve la app: claro para el día, oscuro para la noche.' },
+    { sec: 'cierre', hash: '#resumen', sel: '#helpBtn', t: 'La ayuda, siempre a mano', d: 'Con este botón volvés a ver el recorrido (completo o por partes) y encontrás las <b>preguntas frecuentes</b>, con los pasos para cada cosa.' },
+    { hero: 'fin' }
+  ];
+}
+
+/* ───────── motor del recorrido ───────── */
+function selDe(st) { return typeof st.sel === 'function' ? st.sel() : st.sel; }
+function tourTarget(st) {
+  if (!st || !st.sel) return null;
+  var els = document.querySelectorAll(selDe(st));
+  for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (els[i].getClientRects().length && r.height > 0 && r.width > 0) return els[i]; }
+  return null;
+}
+function iniciarRecorrido(sec) {
+  if (TOUR.on) return;
+  if (S.sinDb || S.error || !S.vehiculos.length) { toast('El recorrido arranca cuando termina de cargar la flota.', true); return; }
+  TOUR.demo = vehiculoDemo();
+  var todos = tourPasos(TOUR.demo);
+  TOUR.sec = sec || null;
+  TOUR.steps = sec ? todos.filter(function (s) { return s.sec === sec; }) : todos;
+  TOUR.on = true; TOUR.i = 0; TOUR.modal = false; TOUR.desde = location.hash || '#resumen';
+  document.documentElement.classList.add('touring');
+  var el = document.createElement('div'); el.className = 'tour enter'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Recorrido por la app');
+  el.innerHTML = '<div class="tour-spot"></div>' + ['t', 'b', 'l', 'r', 'c'].map(function (k) { return '<div class="tour-sh" data-s="' + k + '"></div>'; }).join('') +
+    '<div class="tour-card hid" aria-live="polite" style="left:12px;top:40%"></div><div class="tour-hero-wrap"></div>';
+  document.body.appendChild(el); TOUR.el = el;
+  requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('enter'); }); });
+  tourIr(0);
+}
+function tourFin(completo) {
+  if (!TOUR.on) return;
+  if (!TOUR.sec) { if (completo) tourMarcar('1'); else if (tourEstado() !== '1') tourMarcar('omitido'); }
+  if (TOUR.modal) { cerrarModal(); TOUR.modal = false; }
+  var el = TOUR.el, sec = TOUR.sec; TOUR.on = false; TOUR.el = null;
+  document.documentElement.classList.remove('touring');
+  el.classList.add('enter'); var c = el.querySelector('.tour-card'); if (c) c.classList.add('hid');
+  var h = el.querySelector('.tour-hero'); if (h) h.classList.add('out');
+  setTimeout(function () { el.remove(); }, 450);
+  var destino = sec ? '#ayuda' : '#resumen';
+  if (location.hash === destino) render(); else location.hash = destino;
+  ayudaBoton();
+  if (!completo && !sec) toast('Podés volver a verlo cuando quieras con el botón ? de arriba.');
+}
+function tourEscudos(r, interactivo) {
+  var vw = window.innerWidth, vh = window.innerHeight, sh = {};
+  Array.prototype.forEach.call(TOUR.el.querySelectorAll('.tour-sh'), function (e) { sh[e.getAttribute('data-s')] = e; });
+  function put(e, l, t, w, h) { e.style.left = l + 'px'; e.style.top = t + 'px'; e.style.width = Math.max(0, w) + 'px'; e.style.height = Math.max(0, h) + 'px'; }
+  if (!r) { put(sh.t, 0, 0, vw, vh); put(sh.b, 0, 0, 0, 0); put(sh.l, 0, 0, 0, 0); put(sh.r, 0, 0, 0, 0); put(sh.c, 0, 0, 0, 0); return; }
+  var x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(vw, r.right), y1 = Math.min(vh, r.bottom);
+  put(sh.t, 0, 0, vw, y0); put(sh.b, 0, y1, vw, vh - y1); put(sh.l, 0, y0, x0, y1 - y0); put(sh.r, x1, y0, vw - x1, y1 - y0);
+  if (interactivo) put(sh.c, 0, 0, 0, 0); else put(sh.c, x0, y0, x1 - x0, y1 - y0);
+}
+function tourColocar(t) {
+  if (!TOUR.el) return;
+  var st = TOUR.steps[TOUR.i];
+  var card = TOUR.el.querySelector('.tour-card'), spot = TOUR.el.querySelector('.tour-spot');
+  var vw = window.innerWidth, vh = window.innerHeight, pad = 8;
+  var r = t ? t.getBoundingClientRect() : null, hole = null;
+  if (r) {
+    var top = Math.max(8, r.top - pad), bottom = Math.min(vh - 8, r.bottom + pad), left = Math.max(4, r.left - pad), right = Math.min(vw - 4, r.right + pad);
+    var rad = parseFloat(getComputedStyle(t).borderRadius) || 16;
+    spot.style.left = left + 'px'; spot.style.top = top + 'px'; spot.style.width = (right - left) + 'px'; spot.style.height = Math.max(0, bottom - top) + 'px'; spot.style.borderRadius = Math.min(rad + pad, 40) + 'px';
+    hole = { left: left, top: top, right: right, bottom: bottom };
+  } else { spot.style.left = '50%'; spot.style.top = '50%'; spot.style.width = '0px'; spot.style.height = '0px'; }
+  tourEscudos(hole, !!(st && st.act));
+  var cw = card.offsetWidth || 360, ch = card.offsetHeight || 230, x, y, safe = 12;
+  if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
+  else if (vw <= 1000) {
+    x = (vw - cw) / 2;
+    var below = vh - r.bottom, above = r.top;
+    if (below >= ch + 28) y = Math.min(vh - ch - 14, r.bottom + 18);
+    else if (above >= ch + 28) y = Math.max(safe, r.top - ch - 18);
+    else y = vh - ch - 14;
+  } else {
+    x = Math.min(Math.max(16, r.left), vw - cw - 16);
+    if (vh - r.bottom >= ch + 30) y = r.bottom + 20;
+    else if (r.top >= ch + 30) y = r.top - ch - 20;
+    else { y = Math.min(Math.max(16, r.top), vh - ch - 16); x = r.right + 24 + cw < vw ? r.right + 24 : Math.max(16, r.left - cw - 24); }
+  }
+  card.style.left = Math.round(x) + 'px'; card.style.top = Math.round(Math.max(10, y)) + 'px';
+}
+async function tourIr(i, dir) {
+  if (!TOUR.on || TOUR.busy) return;
+  TOUR.busy = true;
+  try {
+    dir = dir || (i >= TOUR.i ? 1 : -1);
+    if (i < 0) i = 0;
+    if (i >= TOUR.steps.length) { TOUR.busy = false; tourFin(true); return; }
+    var st = TOUR.steps[i];
+    var card = TOUR.el.querySelector('.tour-card'), spot = TOUR.el.querySelector('.tour-spot'), wrap = TOUR.el.querySelector('.tour-hero-wrap');
+    var prevHero = wrap.querySelector('.tour-hero');
+    if (prevHero) { prevHero.classList.add('out'); await esperar(300); prevHero.remove(); }
+    if (st.hero) {
+      if (TOUR.modal) { cerrarModal(); TOUR.modal = false; }
+      TOUR.i = i; card.classList.add('hid'); spot.classList.remove('on', 'tap');
+      spot.style.width = '0px'; spot.style.height = '0px'; spot.style.left = '50%'; spot.style.top = '50%';
+      tourEscudos(null, false);
+      wrap.innerHTML = tourHero(st.hero);
+      return;
+    }
+    card.classList.add('hid'); spot.classList.remove('on', 'tap');
+    // modal de ejemplo: se abre solo si el paso lo pide y se cierra si ya no hace falta
+    if (TOUR.modal && TOUR.modal !== st.modal) { cerrarModal(); TOUR.modal = false; await esperar(250); }
+    if (st.hash && location.hash !== st.hash) { location.hash = st.hash; await esperar(420); }
+    if (st.modal && TOUR.modal !== st.modal) {
+      var v = vehiculo(TOUR.demo);
+      if (!v) { TOUR.busy = false; TOUR.i = i; return tourIr(i + dir, dir); }
+      if (st.modal === 'lectura') modalLectura(v); else modalService(v);
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+      TOUR.modal = st.modal; await esperar(450);
+    }
+    var t = tourTarget(st);
+    for (var k = 0; !t && k < 6; k++) { await esperar(150); t = tourTarget(st); }
+    if (!t) { TOUR.busy = false; TOUR.i = i; return tourIr(i + dir, dir); }
+    TOUR.i = i;
+    var r0 = t.getBoundingClientRect(), vh = window.innerHeight, room = vh * (esMovil() ? 0.4 : 0.58);
+    if (!t.closest('#tabbar,.top,.dock,.ov') && (r0.top < 80 || r0.bottom > vh - 100 || r0.height > room)) {
+      var y = window.scrollY + r0.top - (r0.height > room ? 96 : (vh - r0.height) / 2 + (esMovil() ? 60 : 0));
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); await esperar(520);
+      t = tourTarget(st) || t;
+    }
+    var n = TOUR.steps.filter(function (x) { return !x.hero; }).length, kk = TOUR.steps.slice(0, i + 1).filter(function (x) { return !x.hero; }).length;
+    var secTxt = st.sec && TOUR.sec == null ? ' · ' + SECCIONES[st.sec] : '';
+    card.innerHTML = '<div class="tc-top"><span class="tc-step">Paso ' + kk + ' de ' + n + esc(secTxt) + '</span><button class="tc-skip" type="button" data-tour="skip">' + (TOUR.sec ? 'Cerrar' : 'Saltar') + '</button></div>' +
+      '<div class="tc-prog"><i style="width:' + ((kk - 1) / n * 100) + '%"></i></div>' +
+      '<div class="tc-anim"><h3>' + esc(st.t) + '</h3><p>' + st.d + '</p>' + (st.probar ? '<div class="tc-try">' + ICO_TAP + '<span>' + esc(st.probar) + '</span></div>' : '') +
+      '<div class="tc-nav">' + (kk > 1 ? '<button class="btn sec" type="button" data-tour="back">Atrás</button>' : '') + '<button class="btn" type="button" data-tour="next">' + (kk === n ? 'Terminar' : 'Siguiente') + '</button></div></div>';
+    tourColocar(t);
+    requestAnimationFrame(function () {
+      var bar = card.querySelector('.tc-prog i'); if (bar) bar.style.width = (kk / n * 100) + '%';
+      card.classList.remove('hid'); spot.classList.add('on'); spot.classList.toggle('tap', !!st.act);
+    });
+  } finally { TOUR.busy = false; }
+}
+var tourRT = null;
+function tourReflow() { clearTimeout(tourRT); tourRT = setTimeout(function () { if (!TOUR.on || TOUR.busy) return; var st = TOUR.steps[TOUR.i]; if (st && !st.hero) tourColocar(tourTarget(st)); }, 100); }
+window.addEventListener('resize', function () { if (TOUR.on) tourReflow(); });
+window.addEventListener('scroll', function () { if (TOUR.on && !TOUR.busy) { var st = TOUR.steps[TOUR.i]; if (st && !st.hero) tourColocar(tourTarget(st)); } }, { passive: true });
+
+function tourHero(kind) {
+  var nm = nombreCorto();
+  if (kind === 'intro') {
+    return '<div class="tour-hero"><div class="th-box">' +
+      '<div class="th-road"><svg class="camion" viewBox="0 0 24 24"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><i class="ln"></i></div>' +
+      '<h2>' + (nm ? esc(nm) + ', bienvenido a <b>Control de flota</b>' : 'Bienvenido a <b>Control de flota</b>') + '</h2>' +
+      '<p>En un par de minutos te mostramos dónde está cada cosa y para qué sirve. Después lo podés repetir cuando quieras.</p>' +
+      '<button class="btn" type="button" data-tour="next">Empezar el recorrido</button>' +
+      '<button class="th-later" type="button" data-tour="skip">Ahora no</button></div></div>';
+  }
+  var cols = ['#ff4650', '#4c9bff', '#ffffff', '#f2b233', '#27c27d'];
+  var conf = Array.apply(null, Array(16)).map(function (_, i) { var an = i / 16 * Math.PI * 2, d = 90 + (i % 3) * 38; return '<i class="th-conf" style="background:' + cols[i % 5] + ';--x:' + Math.round(Math.cos(an) * d) + 'px;--y:' + Math.round(Math.sin(an) * d - 10) + 'px;--r:' + (i * 47) + 'deg;animation-delay:' + (0.3 + (i % 4) * 0.05).toFixed(2) + 's"></i>'; }).join('');
+  return '<div class="tour-hero"><div class="th-box">' +
+    '<div style="position:relative"><div class="th-ok"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' + conf + '</div>' +
+    '<h2>' + (nm ? '¡Listo, <b>' + esc(nm) + '</b>!' : '¡Listo!') + '</h2>' +
+    '<p>Ya sabés moverte por la app. Cuando te olvides algo, tocá el botón <b>?</b> de arriba: ahí está este recorrido y las preguntas frecuentes.</p>' +
+    '<button class="btn" type="button" data-tour="finish">Empezar a usar la app</button>' +
+    '<button class="btn ghost" type="button" data-tour="ayuda">Ver las preguntas frecuentes</button></div></div>';
+}
+document.addEventListener('click', function (e) {
+  if (!TOUR.on) return;
+  var b = e.target.closest ? e.target.closest('[data-tour]') : null;
+  if (b) {
+    e.stopPropagation(); var a = b.getAttribute('data-tour');
+    if (a === 'next') tourIr(TOUR.i + 1, 1);
+    else if (a === 'back') tourIr(Math.max(0, TOUR.i - 1), -1);
+    else if (a === 'skip') tourFin(false);
+    else if (a === 'finish') tourFin(true);
+    else if (a === 'ayuda') { tourFin(true); setTimeout(function () { location.hash = '#ayuda'; }, 50); }
+    return;
+  }
+  var st = TOUR.steps[TOUR.i];
+  if (st && st.act && !TOUR.busy && e.target.closest && e.target.closest(selDe(st)) && e.target.closest(st.act)) {
+    var idx = TOUR.i; setTimeout(function () { if (TOUR.on && TOUR.i === idx) tourIr(idx + 1, 1); }, 480);
+  }
+}, true);
+document.addEventListener('keydown', function (e) {
+  if (!TOUR.on) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tourFin(false); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); tourIr(TOUR.i + 1, 1); }
+  else if (e.key === 'ArrowLeft' && TOUR.i > 0) { e.preventDefault(); tourIr(TOUR.i - 1, -1); }
+}, true);
+(function () {
+  var x0 = null, y0 = 0;
+  document.addEventListener('touchstart', function (e) { if (!TOUR.on || e.touches.length !== 1 || !e.target.closest('.tour-card')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!TOUR.on || x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 50) return;
+    if (dx < 0) tourIr(TOUR.i + 1, 1); else if (TOUR.i > 0) tourIr(TOUR.i - 1, -1);
+  }, { passive: true });
+})();
+
+/* arranque automático la primera vez (y aviso si lo dejó a medias) */
+var tourT = null;
+function tourAuto() {
+  if (TOUR.on || tourEstado() !== null || S.cargando || S.sinDb || S.error || !S.vehiculos.length || !(S.yo || S.yoNombre)) return;
+  clearTimeout(tourT);
+  tourT = setTimeout(function () {
+    if (TOUR.on || tourEstado() !== null) return;
+    if (document.getElementById('flota-login') || document.documentElement.classList.contains('sp-on') || document.querySelector('.ov')) { tourAuto(); return; }
+    iniciarRecorrido(null);
+  }, 1200);
+}
+function ayudaBoton() {
+  var b = document.getElementById('helpBtn'); if (!b) return;
+  b.classList.toggle('nuevo', tourEstado() !== '1');
+  if (S.vista === 'ayuda') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+}
+function bannerTour() {
+  if (tourEstado() !== 'omitido') return '';
+  return '<div class="tour-banner"><div class="tx"><b>¿Hacemos el recorrido de 2 minutos?</b><span>Te muestra cómo cargar lecturas y services, y qué significa cada pantalla.</span></div>' +
+    '<div class="bt"><button class="btn" type="button" data-tour-sec="todo">Empezar</button><button class="btn sec" type="button" data-tour-nomas="1">No mostrar más</button></div></div>';
+}
+
+/* ───────── pantalla de Ayuda ───────── */
+function li(arr) { return '<ol>' + arr.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
+function irA(h, t) { return '<a class="btn sec sm" href="#' + h + '">' + t + '</a>'; }
+function nota(t) { return '<div class="nota">' + t + '</div>'; }
+var FAQ = [
+  { g: 'Para empezar', items: [
+    { q: '¿Qué es lo primero que tengo que hacer?', a: '<p>Completar los vehículos que aparecen en <b>Falta cargar datos</b> (en Resumen). Para cada uno:</p>' + li([
+      'Tocá el vehículo para abrir su ficha.', 'Tocá <b>Editar datos</b>.',
+      'En cada sección (Service Motor, Engrase, Caja y diferencial, Grúa) cargá fecha y km (y horas) del último service, como figura en tu planilla.', 'Tocá <b>Guardar</b>.']) +
+      nota('Si no sabés algún dato, dejalo vacío: se completa después. Lo que falte queda en gris como «Sin datos».') + '<div class="go">' + irA('resumen', 'Ir a Resumen') + '</div>' },
+    { q: '¿Cómo paso los datos de mi planilla a la app?', a: '<p>Cada columna de tu planilla tiene su casillero en <b>Editar datos</b>:</p><ol>' + [
+      '<b>Control actual km</b> → <b>Kilómetros</b>. <b>Horas motor actual</b> → <b>Horas motor</b> (y tildá «Lleva contador de horas» si el vehículo tiene).',
+      '<b>Fecha cambio aceite</b> → <b>Fecha del último</b> en Service Motor; el km (y las horas) de ese día van en <b>Km del último</b> y <b>Horas del último</b>.',
+      '<b>Próximo cambio aceite motor</b> → <b>Próximo a los (km)</b>. Si lo dejás vacío, la app lo calcula sola: último + intervalo de la regla.',
+      '<b>Prox. engrase</b> → en Engrase, <b>Próximo a los (km)</b>; <b>Fecha que se realizó</b> → <b>Fecha del último</b>.',
+      '<b>Caja y diferencial – «Falta n»</b> → <b>Services de motor desde la última caja</b> = 3 menos n. Ejemplo: «Falta 2» se carga como 1.',
+      '<b>Grúa</b> (horas actuales, próximo cambio, fecha de cambio) → sección Grúa: <b>Horas actuales</b>, <b>Próximo service a las (hs)</b> y <b>Fecha del último service</b>.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' },
+    { q: '¿Qué significan los colores y los estados?', a: '<p>Rojo es <b>Vencido</b>: ya se pasó. Amarillo es <b>Próximo</b>: falta poco (la app avisa cuando queda el ' + Math.round(F.ALERTA * 100) + '% del intervalo o menos). Verde es <b>Al día</b>. Gris es <b>Sin datos</b>: falta cargar algo para poder calcularlo. <b>En pausa</b> es un control que se dejó sin seguimiento (por ejemplo, una grúa que no se controla).</p>' },
+    { q: '¿Cómo la instalo en la tablet o el celular?', a: '<p>Abrí la dirección de la app y hacé esto, así queda como un ícono más:</p><ol>' + [
+      '<b>iPhone o iPad (Safari):</b> tocá el botón Compartir y elegí <b>Agregar a pantalla de inicio</b>.',
+      '<b>Android (Chrome):</b> tocá los tres puntitos y elegí <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.',
+      '<b>Computadora (Chrome o Edge):</b> tocá el ícono de instalar que aparece a la derecha de la barra de direcciones.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' },
+    { q: '¿Cómo entro y quién puede cargar datos?', a: '<p>Entrás con tu <b>nombre</b> y la <b>clave</b> que te pasaron. La app te recuerda en ese aparato, así que no hace falta volver a escribirla.</p><p>Hay claves para <b>cargar y editar</b> y claves de <b>solo lectura</b>: con esa se ve todo, pero los botones para guardar aparecen apagados.</p>' }
+  ] },
+  { g: 'Cargar kilómetros y horas', items: [
+    { q: '¿Cómo cargo los km y horas de todos los vehículos de la semana?', a: '<p>Con la <b>Recorrida</b>, que es la forma más rápida:</p>' + li([
+      'Entrá a <b>Recorrida</b>.', 'Escribí los km (y horas, si tiene) solo de los vehículos que cambiaron. Los demás dejalos vacíos.',
+      'Abajo ves cuántos vehículos tienen lectura nueva. Tocá <b>Guardar</b>.']) + nota('Hasta que no toques Guardar, lo que escribiste no queda guardado. Si cerrás o recargás antes, se pierde.') + '<div class="go">' + irA('recorrida', 'Ir a Recorrida') + '</div>' },
+    { q: '¿Y si quiero cargar un solo vehículo?', a: li(['Abrí el vehículo (desde Flota o Resumen).', 'Tocá <b>Cargar lectura</b>.', 'Escribí lo que midió (km, horas motor, horas grúa) y la fecha. Lo que dejes vacío no se toca.', 'Tocá <b>Guardar</b>.']) },
+    { q: 'Me avisa que el número es menor al último, ¿qué hago?', a: '<p>Es un control para que no se cuele un error de tipeo. Revisá el número. Si está bien (por ejemplo se cambió el tablero), cargalo desde la <b>Recorrida</b> y tildá <b>«Confirmo que es correcto»</b>. Desde «Cargar lectura» de un vehículo no deja guardarlo.</p>' },
+    { q: 'Me equivoqué al cargar un dato, ¿cómo lo corrijo?', a: li(['Abrí el vehículo.', 'Tocá <b>Editar datos</b>.', 'Corregí el número o la fecha que está mal.', 'Tocá <b>Guardar</b>: se recalculan todos los próximos.']) + '<p>En el historial queda anotado «Datos corregidos a mano», con quién lo hizo.</p>' },
+    { q: 'Un vehículo no tiene contador de horas (o se rompió), ¿cómo lo manejo?', a: li(['Abrí el vehículo y tocá <b>Editar datos</b>.', 'Destildá <b>«Lleva contador de horas de motor»</b>.', 'Guardá. Desde ahí los controles se calculan solo por kilómetros.']) + '<p>Si el contador vuelve a funcionar, lo tildás de nuevo.</p>' },
+    { q: '¿Cómo cargo las horas de la grúa?', a: '<p>En la <b>Recorrida</b> o en <b>Cargar lectura</b> aparece el casillero <b>Horas grúa</b>, siempre que la grúa ya tenga horas cargadas. Si todavía no:</p>' + li(['Abrí el vehículo y tocá <b>Editar datos</b>.', 'En <b>Grúa</b> elegí «Sí» en <b>¿Tiene grúa?</b>.', 'Cargá el número de grúa y las <b>Horas actuales</b>.', 'Guardá.']) }
+  ] },
+  { g: 'Services (aceite, engrase, caja, grúa)', items: [
+    { q: '¿Cómo registro un cambio de aceite?', a: li(['Abrí el vehículo y tocá <b>Registrar service</b>.', 'En «Qué se hizo» dejá <b>Service Motor</b> y poné la fecha.', 'Cargá los kilómetros (y las horas motor si lleva contador).', 'Abajo te muestra cuándo toca el próximo. Si está bien, tocá <b>Registrar</b>.']) },
+    { q: '¿Cómo funciona caja y diferencial?', a: '<p>Se cuenta en Services de Motor. La caja y diferencial se hace cada <b>3 cambios de aceite</b>: toca en el 4º. La ficha dice «Faltan N Service Motor».</p>' + li(['Cada vez que registrás un Service Motor, el contador sube solo.', 'Cuando llega a 3, el próximo Service Motor marca «toca ya».', 'Al registrar ese service, tildá <b>«Se hizo caja y diferencial»</b> y el contador vuelve a cero.']) },
+    { q: '¿Cómo registro un engrase, el service de la grúa o lo de una camioneta?', a: '<p>Igual que el aceite: <b>Registrar service</b> y en «Qué se hizo» elegís la opción. Para la grúa cargás las horas. En camionetas también están <b>Rotación, alineación y balanceo</b> y <b>Distribución</b>, que dejan anotada la fecha.</p>' },
+    { q: '¿Cómo sabe la app cuándo toca el próximo?', a: '<p>Toma el último service y le suma el intervalo de la regla (por ejemplo, 8.000 km o 300 horas). Si hay dos medidas, manda <b>la que se cumpla primero</b>. En cada control de la ficha ves cuánto falta y cuál es el próximo.</p>' },
+    { q: 'Hice el service hace unos días y recién lo cargo, ¿pasa algo?', a: '<p>No hay problema: en <b>Registrar service</b> poné la <b>fecha real</b> y los km (y horas) de ese día, no los de hoy. Así el próximo se calcula bien.</p>' }
+  ] },
+  { g: 'Vehículos y reglas', items: [
+    { q: '¿Cómo agrego un vehículo nuevo?', a: li(['Entrá a <b>Flota</b>.', 'Tocá <b>Agregar vehículo</b>.', 'Cargá móvil, modelo, tipo y los datos que tengas.', 'Guardá. Lo que falte lo completás después desde <b>Editar datos</b>.']) + '<div class="go">' + irA('flota', 'Ir a Flota') + '</div>' },
+    { q: '¿Cómo elimino un vehículo?', a: li(['Abrí el vehículo y tocá <b>Editar datos</b>.', 'Abajo tocá <b>Eliminar</b> y volvé a tocar para confirmar.']) + nota('Eliminar no se puede deshacer. Si el vehículo dejó de usarse pero querés conservar su historial, mejor dejalo cargado.') },
+    { q: '¿Cómo cambio cada cuántos km u horas toca un service?', a: '<p>Los intervalos están en <b>Reglas</b>, uno por tipo de vehículo.</p>' + li(['Entrá a <b>Reglas</b>.', 'En la regla que quieras, tocá <b>Editar</b>.', 'Cambiá los números y guardá.']) + '<p>Se recalcula todo lo de los vehículos que usan esa regla.</p><div class="go">' + irA('reglas', 'Ir a Reglas') + '</div>' },
+    { q: '¿Y si quiero cambiar el próximo de un solo vehículo?', a: '<p>Abrí el vehículo, tocá <b>Editar datos</b> y completá <b>Próximo a los (km)</b> (o horas) en el control que quieras. Eso vale solo para ese móvil. Si lo dejás vacío, vuelve a calcularse con la regla.</p>' },
+    { q: '¿Puedo crear una regla nueva para un tipo de vehículo?', a: li(['En <b>Reglas</b> tocá <b>Agregar regla nueva</b>.', 'Poné el nombre y los intervalos.', 'Después, en la ficha del vehículo, <b>Editar datos</b> → <b>Reglas que usa</b> y elegí la nueva.']) },
+    { q: '¿Se puede avisar antes de que venza?', a: '<p>Sí. En <b>Reglas</b> está el botón <b>«Avisar con ' + Math.round(F.ALERTA * 100) + '% de margen»</b>. Si lo subís, los controles pasan a amarillo con más anticipación.</p>' }
+  ] },
+  { g: 'Si algo no anda', items: [
+    { q: 'Los botones para guardar están apagados', a: '<p>Tu usuario es de <b>solo lectura</b>: puede ver todo pero no modificar. Si necesitás cargar datos, pedí una clave con permiso de edición.</p>' },
+    { q: 'Dice «No se pudieron leer los datos» o tarda mucho en cargar', a: li(['Revisá que tengas internet.', 'Cerrá la app y abrila de nuevo.', 'Si sigue igual, escribinos por WhatsApp (abajo) y lo vemos.']) },
+    { q: 'Guardé algo y no lo veo', a: '<p>Puede tardar unos segundos en aparecer. Mirá el <b>Historial</b> del vehículo: si está ahí, está guardado. Si no está y te avisó que no pudo guardar, revisá la conexión y probá de nuevo.</p>' },
+    { q: '¿Quién cargó cada dato?', a: '<p>En el <b>Historial</b> de cada vehículo figura cada lectura, service y corrección con la fecha y el nombre de quien la cargó. Por eso es importante entrar siempre con tu nombre.</p>' },
+    { q: '¿Puedo usarla en dos aparatos a la vez?', a: '<p>Sí. Entrás con el mismo nombre y clave en cada uno y ves los mismos datos, al día.</p>' },
+    { q: '¿Cómo vuelvo a ver el recorrido o cambio a modo oscuro?', a: '<p>El recorrido está arriba de esta pantalla, completo o por partes. El modo claro/oscuro se cambia con el botón de la luna o el sol, arriba a la derecha.</p>' }
+  ] }
+];
+function vAyuda() {
+  var nm = nombreCorto();
+  var chips = [['resumen', 'Resumen'], ['flota', 'Flota'], ['ficha', 'Ficha: lectura y service'], ['recorrida', 'Recorrida'], ['reglas', 'Reglas']].map(function (c) { return '<button type="button" data-tour-sec="' + c[0] + '">' + c[1] + '</button>'; }).join('');
+  var grupos = FAQ.map(function (g, gi) {
+    return '<div class="ay-grupo" data-g="' + gi + '"><div class="sec-h"><h2>' + esc(g.g) + '</h2><span class="ct">' + g.items.length + ' preguntas</span></div>' +
+      g.items.map(function (it) { return '<details class="faq" data-k="' + esc(norm(it.q + ' ' + it.a.replace(/<[^>]+>/g, ' '))) + '"><summary><span class="q">' + esc(it.q) + '</span><i class="chev"></i></summary><div class="a">' + it.a + '</div></details>'; }).join('') + '</div>';
+  }).join('');
+  var ley = [['vencido', 'Ya se pasó el intervalo. Hay que hacerlo.'], ['proximo', 'Falta poco: queda el ' + Math.round(F.ALERTA * 100) + '% del intervalo o menos.'], ['ok', 'Todo en orden, falta bastante.'], ['sin', 'Falta cargar algún dato para poder calcularlo.'], ['omitido', 'Control que se dejó sin seguimiento.']]
+    .map(function (x) { return '<div class="it">' + pill(x[0]) + '<span class="tx">' + esc(x[1]) + '</span></div>'; }).join('');
+  var msg = encodeURIComponent('Hola, tengo una duda con la app Control de flota: ');
+  return '<div class="wrap" style="padding-top:26px">' +
+    '<section class="ayuda-hero"><h1>' + (nm ? esc(nm) + ', ¿en qué te <b>ayudo</b>?' : '¿En qué te <b>ayudo</b>?') + '</h1>' +
+    '<p>Acá está el recorrido por la app y las respuestas a las dudas más comunes, con los pasos de cada cosa.</p>' +
+    '<div class="ayuda-acts"><button class="btn" type="button" data-tour-sec="todo">' + ICON.play + 'Ver el recorrido completo</button><a class="btn sec" href="https://wa.me/' + WSP_NUM + '?text=' + msg + '" target="_blank" rel="noopener">' + ICON.chat + 'Escribirnos por WhatsApp</a></div>' +
+    '<div class="ay-lb">O mirá solo una parte</div><div class="ay-chips">' + chips + '</div></section>' +
+    '<div class="sec-h"><h2>Qué significa cada color</h2></div><div class="ay-leyenda">' + ley + '</div>' +
+    '<div class="sec-h"><h2>Preguntas frecuentes</h2></div>' +
+    '<div class="ay-search"><label class="sr" for="qa">Buscar en la ayuda</label>' + ICON.search + '<input id="qa" type="search" placeholder="Buscá una duda, por ejemplo: caja, grúa, corregir" autocomplete="off"></div>' +
+    '<div id="ayLista" style="margin-top:14px">' + grupos + '<div class="ay-vacio" id="ayVacio" hidden>No encontré nada con eso. Probá con otra palabra o escribinos por WhatsApp.</div></div>' +
+    '<div class="ay-contacto"><div class="tx"><b>¿No encontraste lo que buscabas?</b><span>Escribinos y lo resolvemos. Contanos qué pantalla estabas mirando y qué esperabas ver.</span></div>' +
+    '<a class="btn" href="https://wa.me/' + WSP_NUM + '?text=' + msg + '" target="_blank" rel="noopener">' + ICON.chat + 'WhatsApp</a></div>' +
+    '<div style="height:40px"></div></div>';
+}
+document.addEventListener('input', function (e) {
+  if (!e.target || e.target.id !== 'qa') return;
+  var ws = norm(e.target.value).split(/\s+/).filter(Boolean), tot = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('#ayLista .ay-grupo'), function (g) {
+    var vis = 0;
+    Array.prototype.forEach.call(g.querySelectorAll('.faq'), function (f) {
+      var k = f.getAttribute('data-k'), ok = ws.every(function (w) { return k.indexOf(w) >= 0; });
+      f.hidden = !ok; if (ok) vis++;
+      if (!ws.length) f.removeAttribute('open');
+    });
+    g.hidden = vis === 0; tot += vis;
+  });
+  if (ws.length) { var abiertas = document.querySelectorAll('#ayLista .faq:not([hidden])'); if (abiertas.length <= 3) Array.prototype.forEach.call(abiertas, function (f) { f.setAttribute('open', ''); }); }
+  var v = document.getElementById('ayVacio'); if (v) v.hidden = tot > 0 || !ws.length;
+});
+document.addEventListener('click', function (e) {
+  if (TOUR.on) return;
+  var t = e.target.closest ? e.target.closest('[data-tour-sec],[data-tour-nomas],#helpBtn') : null; if (!t) return;
+  if (t.id === 'helpBtn') { location.hash = '#ayuda'; return; }
+  if (t.hasAttribute('data-tour-nomas')) { tourMarcar('1'); ayudaBoton(); render(); return; }
+  var s = t.getAttribute('data-tour-sec'); iniciarRecorrido(s === 'todo' ? null : s);
+});
+
+(function () { var hb = document.getElementById('helpBtn'); if (hb) hb.innerHTML = ICON.help; })();
+
 render();
 arrancar();
 })();
