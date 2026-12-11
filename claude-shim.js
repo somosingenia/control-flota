@@ -240,4 +240,24 @@
   }
 
   window.claude = { cuenta: cuenta, use: async function (n) { if (n !== 'db' && n !== 'user') return null; await sesion(); return n === 'db' ? db : user; } };
+
+  /* ───── Vigía de versión: si publicamos algo nuevo, la app se actualiza sola (sin reinstalar) ───── */
+  (function () {
+    var m = document.querySelector('meta[name="flota-build"]'), mia = m && m.getAttribute('content'); if (!mia) return;
+    var ocupado = false;
+    function libre() { var r = document.getElementById('modalRoot'); return !(r && r.children.length) && !document.querySelector('.tour') && !(document.querySelector('#flota-login input[type=password]') && document.querySelector('#flota-login input[type=password]').value); }
+    async function revisar() {
+      if (ocupado || document.hidden) return; ocupado = true;
+      try {
+        var r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); var j = await r.json();
+        if (j && j.v && j.v !== mia && libre()) { location.replace(location.pathname + '?b=' + j.v + (location.hash || '')); }
+      } catch (e) {}
+      ocupado = false;
+    }
+    setTimeout(revisar, 2500);
+    setInterval(revisar, 180000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) revisar(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) revisar(); });
+    window.addEventListener('online', revisar);
+  })();
 })();
