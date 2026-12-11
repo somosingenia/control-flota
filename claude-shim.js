@@ -23,7 +23,8 @@
   function snapHis() { var d = S.historial.map(function (h, i) { return { id: 'h' + i, exists: true, data: function () { return h; } }; }); return { docs: d, size: d.length, empty: !d.length, metadata: { fromCache: false } }; }
   function snapCfg() { var d = S.reglas ? [{ id: 'reglas', exists: true, data: function () { return S.reglas; } }] : []; return { docs: d, size: d.length, empty: !d.length, metadata: { fromCache: false } }; }
   var SNAP = { vehiculos: snapVeh, historial: snapHis, config: snapCfg };
-  function emit(col) { (col ? [col] : ['vehiculos', 'historial', 'config']).forEach(function (c) { S.subs[c].forEach(function (s) { try { s.next(SNAP[c]()); } catch (e) {} }); }); }
+  function listo() { if (window.__FLOTA_LISTO__) return; window.__FLOTA_LISTO__ = true; try { window.dispatchEvent(new Event('flota-listo')); } catch (e) {} }
+  function emit(col) { (col ? [col] : ['vehiculos', 'historial', 'config']).forEach(function (c) { S.subs[c].forEach(function (s) { try { s.next(SNAP[c]()); } catch (e) {} }); }); if (S.cargado) listo(); }
 
   async function poll(forzar) {
     try {
@@ -115,6 +116,7 @@
   function cerrarSesion() { S.clave = null; S.rol = null; S.cargado = false; S.ver = null; ls('flota-clave', null); }
   function fallaTxt(x) { return x.code === 'clave' ? 'Usuario o clave incorrectos.' : x.code === 'bloqueo' ? x.message : x.code === 'config' ? x.message : 'No se pudo conectar. Revisá la conexión y probá de nuevo.'; }
   function mostrarLogin(msg, resolver) {
+    setTimeout(listo, 250);
     var viejo = document.getElementById('flota-login'); if (viejo) viejo.remove();
     var UI = window.FLOTA_LOGIN; if (!UI) { if (resolver) resolver(); return; }
     if (!document.getElementById('flota-login-css')) {
