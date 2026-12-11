@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var API = window.FLOTA_API || '';
-  var S = { rol: null, clave: null, usuario: null, nombre: null, nombres: {}, cambiar: false, ver: null, vehiculos: [], historial: [], reglas: null, cargado: false, subs: { vehiculos: [], historial: [], config: [] }, timer: null, sesion: null };
+  var S = { foto: '', rol: null, clave: null, usuario: null, nombre: null, nombres: {}, cambiar: false, ver: null, vehiculos: [], historial: [], reglas: null, cargado: false, subs: { vehiculos: [], historial: [], config: [] }, timer: null, sesion: null };
 
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -38,7 +38,7 @@
     }
   }
   function aplicarPerfil(j) {
-    S.rol = j.rol; S.nombre = j.nombre || S.nombre; S.cambiar = !!j.cambiar;
+    if (j.foto !== undefined) S.foto = j.foto || ''; S.rol = j.rol; S.nombre = j.nombre || S.nombre; S.cambiar = !!j.cambiar;
     if (j.nombres) S.nombres = j.nombres;
   }
   function arrancarPoll() {
@@ -95,7 +95,8 @@
   };
   /* Cuenta: cambiar la propia clave, salir y (solo administradores) manejar usuarios */
   var cuenta = {
-    get usuario() { return S.usuario; }, get nombre() { return S.nombre; }, get rol() { return S.rol; },
+    get usuario() { return S.usuario; }, get nombre() { return S.nombre; }, get rol() { return S.rol; }, get foto() { return S.foto; },
+    cambiarFoto: async function (dataUrl) { await llamar('foto', { foto: dataUrl || '' }); S.foto = dataUrl || ''; },
     cambiarClave: async function (actual, nueva) {
       await llamar('miClave', { nueva: nueva }, actual);
       S.clave = nueva; ls('flota-clave', nueva);
@@ -105,6 +106,7 @@
       listar: async function () { return (await llamar('usuarios', {})).usuarios; },
       nuevo: async function (o) { return await llamar('usuarioNuevo', { objetivo: o.usuario, nombre: o.nombre, rol: o.rol, claveTemp: o.clave || undefined }); },
       editar: async function (o) { var d = { objetivo: o.usuario }; if (o.nombre != null) d.nombre = o.nombre; if (o.rol != null) d.rol = o.rol; if (o.activo != null) d.activo = o.activo; await llamar('usuarioEditar', d); if (o.usuario === S.usuario && o.nombre != null) S.nombre = o.nombre; },
+      foto: async function (id, dataUrl) { await llamar('foto', { objetivo: id, foto: dataUrl || '' }); },
       resetClave: async function (id) { return await llamar('usuarioClave', { objetivo: id }); }
     }
   };
@@ -138,7 +140,11 @@
     function ini(n) { return String(n || '').split(/\s+/).slice(0, 2).map(function (x) { return x.charAt(0); }).join('').toUpperCase(); }
     function tono(n) { var h = 0, t = String(n || ''), i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return TONOS[h % TONOS.length]; }
     function reduce() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
-    function avatar(e, nombre) { e.textContent = ini(nombre); e.style.setProperty('--tono', tono(nombre)); }
+    function avatar(e, nombre, foto) {
+      e.textContent = ini(nombre); e.style.setProperty('--tono', tono(nombre));
+      var u = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(foto || '') || /^fotos\/[\w.-]+$/.test(foto || '') ? foto : '';
+      if (u) { var im = document.createElement('img'); im.alt = ''; im.src = u; im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%'; im.onerror = function () { im.remove(); e.classList.remove('con-foto'); }; e.style.position = 'relative'; e.appendChild(im); e.classList.add('con-foto'); }
+    }
     function msg0(t, reintentar) {
       var m = $('#lgMsg'); m.textContent = t || ''; m.hidden = !t;
       if (t && reintentar) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-quiet'; b.textContent = 'Reintentar'; b.style.marginLeft = '6px'; b.onclick = function () { cargar(); }; m.appendChild(b); }
@@ -149,7 +155,7 @@
       PER.forEach(function (p, i) {
         var b = document.createElement('button'), a = document.createElement('span'), n = document.createElement('b'), r = document.createElement('span');
         b.type = 'button'; b.className = 'lg-card'; b.setAttribute('role', 'listitem'); b.style.setProperty('--i', i);
-        a.className = 'lg-av'; a.setAttribute('aria-hidden', 'true'); avatar(a, p.nombre);
+        a.className = 'lg-av'; a.setAttribute('aria-hidden', 'true'); avatar(a, p.nombre, p.foto);
         n.className = 'lg-nom'; n.textContent = p.nombre; r.className = 'lg-rol'; r.textContent = ROLES[p.rol] || '';
         b.appendChild(a); b.appendChild(n); b.appendChild(r);
         b.setAttribute('aria-label', p.nombre + (r.textContent ? ', ' + r.textContent : ''));
@@ -173,7 +179,7 @@
       w.className = 'lg-wrap';
       w.innerHTML = '<div class="lg-scrim"></div><section class="lg-dlg" role="dialog" aria-modal="true" aria-labelledby="lgdT" tabindex="-1"><button type="button" class="lg-x" aria-label="Volver a las tarjetas">&times;</button><span class="lg-av" aria-hidden="true"></span><h2 id="lgdT" class="lg-k" style="--k:0"></h2><span class="lg-rol lg-k" style="--k:1"></span><div class="lg-err" role="alert" hidden></div><form novalidate class="lg-k" style="--k:2"></form></section>';
       var d = w.querySelector('.lg-dlg'), f = d.querySelector('form'), er = d.querySelector('.lg-err');
-      avatar(d.querySelector('.lg-av'), p.nombre);
+      avatar(d.querySelector('.lg-av'), p.nombre, p.foto);
       d.querySelector('h2').textContent = p.soporte ? 'Acceso de soporte' : 'Hola, ' + nom;
       d.querySelector('.lg-rol').textContent = p.soporte ? 'iNGENIA' : (ROLES[p.rol] || '');
       f.innerHTML = '<div class="field"><label for="dgP">' + (p.soporte ? 'Clave de acceso' : 'Contraseña') + '</label><div class="lg-pw"><input class="input" id="dgP" type="password" autocomplete="' + (p.soporte ? 'off' : 'current-password') + '" required><button type="button" class="lg-ver" aria-pressed="false">Mostrar</button></div></div><button class="btn btn-ink btn-lg" type="submit">Ingresar</button>';

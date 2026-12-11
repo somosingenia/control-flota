@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="183b28754d">
+<meta name="flota-build" content="ce04b8c082">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -105,6 +105,8 @@ a { color: var(--accent); }
 
 .top .grow { flex: 1; }
 .chip-user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--top-ink-2); }
+.av.con-foto { position: relative; overflow: hidden; color: transparent !important; border-color: transparent !important; }
+.av.con-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .chip-user .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--top-chip); border: 1px solid var(--top-chip-line); color: var(--top-ink); font: 700 12px var(--font-display); }
 /* Botón de tema: circular; el ícono gira al cambiar */
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--top-chip-line); background: var(--top-chip); color: var(--top-ink); display: grid; place-items: center; overflow: hidden; transition: background .2s, border-color .2s, transform .2s; }
@@ -996,6 +998,23 @@ a.btn { text-decoration: none; }
 .dd-tx b { font-weight: 600; font-size: 15px; line-height: 1.25; }
 .dd-tx small { font-size: 13px; line-height: 1.3; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .dd-pop, .ov.flot { animation: none; transition: none; } .dd-btn .dd-chev { transition: none; } }
+
+/* Fotos de perfil */
+.cta-av { position: relative; flex: none; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; line-height: 0; }
+.cta-av i { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; border: 2px solid var(--surface, #fff); }
+.cta-fl { display: flex; gap: 10px; margin-top: 3px; }
+.cta-fl button { padding: 2px 0; border: 0; background: none; color: var(--accent); font: 600 12px var(--font-body, inherit); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.cta-fl button:last-child:not(:first-child) { color: var(--muted, #6b7280); }
+.e-foto { display: flex; align-items: center; gap: 12px; }
+.e-foto .av { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font: 700 18px var(--font-display); }
+.cta-av .av { display: grid; }
+.cta-head .cta-who .cta-fl span, .cta-who .cta-fl { overflow: visible; }
+.cta-who .cta-fl, .cta-who .cta-fl button { white-space: nowrap; font-size: 12px; letter-spacing: 0; text-transform: none; }
+.cta-who .cta-fl { gap: 12px; color: inherit; }
+.cta-who .cta-fl button { font-weight: 600; text-decoration: none; }
+.cta-who .cta-fl button:first-child { text-decoration: underline; text-underline-offset: 2px; }
+.cta-who .cta-fl { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 4px; }
+.cta-who .cta-fl button { padding: 3px 0; }
 
 </style>
 <style id="sp-css">html.sp-on{overflow:hidden}
@@ -2232,9 +2251,20 @@ window.addEventListener('hashchange', ruta);
 /* ───────── datos ───────── */
 function ordenar(a, b) { if (a.tipo !== b.tipo) return a.tipo === 'camion' ? -1 : 1; return Number(a.movil) - Number(b.movil); }
 function iniciales(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase(); }
+/* Avatar: foto si hay (data URL jpeg o archivo propio en fotos/), si no las iniciales */
+function fotoUrl(f) {
+  f = String(f || '');
+  if (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)) return f;
+  if (/^fotos\/[\w.-]+$/.test(f)) return f;
+  return '';
+}
+function avHtml(nombre, foto, extra) {
+  var u = fotoUrl(foto);
+  return '<span class="av' + (u ? ' con-foto' : '') + (extra ? ' ' + extra : '') + '">' + (u ? '<img alt="" src="' + u + '" onerror="var s=this.parentNode;s.classList.remove(\'con-foto\');this.remove()">' : '') + esc(iniciales(nombre)) + '</span>';
+}
 function pintarUsuario() {
   var n = S.yoNombre || '';
-  var inner = '<span class="nm">' + esc(n) + '</span><span class="av">' + esc(iniciales(n)) + '</span>';
+  var inner = '<span class="nm">' + esc(n) + '</span>' + avHtml(n, window.claude && window.claude.cuenta ? window.claude.cuenta.foto : '');
   document.getElementById('chipUser').innerHTML = !n ? '' : (window.claude && window.claude.cuenta ? '<button class="who" type="button" aria-label="Mi cuenta: ' + esc(n) + '" title="Mi cuenta">' + inner + '</button>' : inner);
 }
 async function resolverNombres() {
@@ -2690,11 +2720,39 @@ function cuentaApi() { return window.claude && window.claude.cuenta ? window.cla
 function esAdmin() { var c = cuentaApi(); return !!(c && c.rol === 'admin'); }
 function idLimpio(t) { return String(t || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
+/* ───── Fotos: recorte cuadrado centrado + achicado en el propio teléfono (queda de ~10-25 KB) ───── */
+function fotoDeArchivo(file) {
+  return new Promise(function (ok, no) {
+    if (!file || !/^image\//.test(file.type || 'image/')) { no(new Error('Elegí una imagen.')); return; }
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      try {
+        var w = im.naturalWidth, h = im.naturalHeight, l = Math.min(w, h), cv = document.createElement('canvas'), q = .82, out = '';
+        cv.width = cv.height = 256;
+        var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);
+        g.imageSmoothingQuality = 'high'; g.drawImage(im, (w - l) / 2, (h - l) / 2, l, l, 0, 0, 256, 256);
+        do { out = cv.toDataURL('image/jpeg', q); q -= .08; } while (out.length > 40000 && q > .3);
+        URL.revokeObjectURL(url);
+        if (out.length > 44000) no(new Error('La foto pesa demasiado, probá con otra.')); else ok(out);
+      } catch (e) { no(new Error('No se pudo leer la foto.')); }
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); no(new Error('No se pudo abrir esa imagen. Probá con otra.')); };
+    im.src = url;
+  });
+}
+function elegirFoto() {
+  return new Promise(function (ok) {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none';
+    i.onchange = function () { var f = i.files && i.files[0]; i.remove(); ok(f || null); };
+    document.body.appendChild(i); i.click();
+  });
+}
+
 /* ───── Mi cuenta ───── */
 function modalCuenta() {
   var c = cuentaApi(); if (!c) return;
   abrirModal('<div class="cta-top"><h2 id="mTit">Mi cuenta</h2><button class="cta-x" type="button" id="c-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cta-box">' +
-    '<div class="cta-head"><div class="cta-who"><span class="av">' + esc(iniciales(c.nombre)) + '</span><div style="min-width:0"><b>' + esc(c.nombre) + '</b><span>' + esc(ROL_TXT[c.rol] || c.rol) + '</span></div></div>' +
+    '<div class="cta-head"><div class="cta-who"><button type="button" class="cta-av" id="c-fav" aria-label="Cambiar mi foto">' + avHtml(c.nombre, c.foto) + '<i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg></i></button><div style="min-width:0"><b>' + esc(c.nombre) + '</b><span>' + esc(ROL_TXT[c.rol] || c.rol) + '</span>' + (c.cambiarFoto ? '<span class="cta-fl"><button type="button" id="c-fcam">' + (fotoUrl(c.foto) ? 'Cambiar foto' : 'Poner foto') + '</button>' + (fotoUrl(c.foto) ? '<button type="button" id="c-fdel">Quitar</button>' : '') + '</span>' : '') + '</div></div>' +
     '<div class="cta-quick">' + (esAdmin() ? '<button class="btn sec sm" type="button" id="c-usr">Administrar usuarios</button>' : '') + '<button class="btn sec sm" type="button" id="c-out">Cerrar sesión</button></div></div>' +
     '<div class="cta-sep"></div><div class="form"><div class="sub-h">Cambiar mi clave</div>' +
     '<div><label class="l" for="c-act">Clave actual</label><input id="c-act" type="password" autocomplete="current-password"></div>' +
@@ -2704,6 +2762,15 @@ function modalCuenta() {
     '<div class="btns"><button class="btn" type="button" id="c-go">Cambiar clave</button></div></div></div>', function (root) {
     var q = function (i) { return root.querySelector(i); };
     q('#c-x').onclick = function () { cerrarModal(); };
+    var guardarFoto = async function (dataUrl) {
+      var err = q('#c-err'); err.textContent = '';
+      try { await c.cambiarFoto(dataUrl); pintarUsuario(); cerrarModal(); toast(dataUrl ? 'Foto actualizada.' : 'Foto quitada.'); }
+      catch (e) { err.textContent = e.code === 'dato' || e.code === 'permiso' ? e.message : 'No se pudo guardar la foto. Revisá la conexión.'; }
+    };
+    var cam = async function () { var f = await elegirFoto(); if (!f) return; try { await guardarFoto(await fotoDeArchivo(f)); } catch (e) { q('#c-err').textContent = e.message; } };
+    if (q('#c-fav')) q('#c-fav').onclick = cam;
+    if (q('#c-fcam')) q('#c-fcam').onclick = cam;
+    if (q('#c-fdel')) q('#c-fdel').onclick = function () { guardarFoto(''); };
     q('#c-out').onclick = function () { c.salir(); };
     var u = q('#c-usr'); if (u) u.onclick = function () { cerrarModal(); location.hash = 'usuarios'; };
     q('#c-go').onclick = async function () {
@@ -2737,7 +2804,7 @@ function vUsuarios() {
   else if (!CU.lista) lista = '<div class="skel"></div>';
   else lista = CU.lista.map(function (u) {
     var yo = u.usuario === c.usuario;
-    return '<div class="usr' + (u.activo ? '' : ' off') + '"><span class="av">' + esc(iniciales(u.nombre)) + '</span>' +
+    return '<div class="usr' + (u.activo ? '' : ' off') + '">' + avHtml(u.nombre, u.foto) +
       '<div class="nm">' + esc(u.nombre) + (yo ? ' (vos)' : '') + '</div>' +
       '<div class="tags"><span class="tg r-' + esc(u.rol) + '">' + esc(ROL_TXT[u.rol] || u.rol) + '</span>' +
       (u.activo ? '' : '<span class="tg baja">Desactivado</span>') + (u.cambiar && u.activo ? '<span class="tg aviso">Todavía no eligió su clave</span>' : '') + '</div>' +
@@ -2792,6 +2859,7 @@ function modalUsuarioEditar(id) {
   var c = cuentaApi(), u = (CU.lista || []).filter(function (x) { return x.usuario === id; })[0]; if (!u) return;
   var yo = id === c.usuario;
   abrirModal('<h2 id="mTit">Editar a ' + esc(u.nombre) + '</h2><div class="form">' +
+    '<div class="e-foto">' + avHtml(u.nombre, u.foto) + '<div><button class="btn sec sm" type="button" id="e-fcam">' + (fotoUrl(u.foto) ? 'Cambiar foto' : 'Poner foto') + '</button>' + (fotoUrl(u.foto) ? ' <button class="btn sec sm" type="button" id="e-fdel">Quitar foto</button>' : '') + '</div></div>' +
     '<div><label class="l" for="e-nom">Nombre</label><input id="e-nom" type="text" autocomplete="off" value="' + esc(u.nombre) + '"></div>' +
     '<div><label class="l" for="e-rol">Qué puede hacer</label><select id="e-rol">' + selRol(u.rol) + '</select></div>' +
     '<label class="chk"><input type="checkbox" id="e-act"' + (u.activo ? ' checked' : '') + (yo ? ' disabled' : '') + '>Puede entrar a la app</label>' +
@@ -2799,6 +2867,13 @@ function modalUsuarioEditar(id) {
     '<div class="errtx" id="e-err"></div><div class="btns"><button class="btn sec" type="button" id="e-no">Cancelar</button><button class="btn" type="button" id="e-ok">Guardar</button></div></div>', function (root) {
     var q = function (i) { return root.querySelector(i); };
     q('#e-no').onclick = function () { cerrarModal(); };
+    var fotoOtro = async function (dataUrl) {
+      var err = q('#e-err'); err.textContent = '';
+      try { await c.usuarios.foto(id, dataUrl); if (yo) { c.cambiarFoto && (await c.cambiarFoto(dataUrl)); pintarUsuario(); } cerrarModal(); toast(dataUrl ? 'Foto actualizada.' : 'Foto quitada.'); await cargarUsuarios(); }
+      catch (e) { err.textContent = e.code === 'dato' || e.code === 'permiso' ? e.message : 'No se pudo guardar la foto. Revisá la conexión.'; }
+    };
+    if (q('#e-fcam')) q('#e-fcam').onclick = async function () { var f = await elegirFoto(); if (!f) return; try { await fotoOtro(await fotoDeArchivo(f)); } catch (e) { q('#e-err').textContent = e.message; } };
+    if (q('#e-fdel')) q('#e-fdel').onclick = function () { fotoOtro(''); };
     q('#e-ok').onclick = async function () {
       var nom = q('#e-nom').value.trim(), err = q('#e-err');
       if (!nom) { err.textContent = 'Falta el nombre.'; return; }
