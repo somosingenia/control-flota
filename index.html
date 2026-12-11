@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="darkreader-lock">
 <title>Control de flota</title>
@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="b2323ba466">
+<meta name="flota-build" content="183b28754d">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -59,7 +59,9 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
+body { touch-action: pan-x pan-y; }
+input, select, textarea { font-size: max(16px, 1em); }  /* iOS hace zoom solo al enfocar un campo menor a 16px */
 body {
   background: var(--bg); color: var(--text); font: 400 15px/1.5 var(--font-body);
   min-height: 100%; -webkit-font-smoothing: antialiased;
@@ -1739,6 +1741,10 @@ var cerrarModal = function () {};
 var lockY = 0;
 function bloquearFondo() { var b = document.body; if (b.classList.contains('modal-open')) return; lockY = window.scrollY || 0; b.style.top = (-lockY) + 'px'; b.classList.add('modal-open'); }
 function soltarFondo() { var b = document.body; if (!b.classList.contains('modal-open')) return; b.classList.remove('modal-open'); b.style.top = ''; window.scrollTo(0, lockY); }
+/* Sin zoom: ni pellizco ni doble toque (Safari en iPhone ignora user-scalable) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
 /* ───── Desplegables con la estética de la app (reemplazan al menú nativo del teléfono) ───── */
 var DD = { pop: null, btn: null, sel: null, off: null };
 function cerrarDD(devolverFoco) {
