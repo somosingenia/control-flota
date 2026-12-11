@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="d04432417b">
+<meta name="flota-build" content="b2323ba466">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -340,7 +340,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
 .rule .rh h3 { margin: 0; }
 .form { display: grid; gap: 14px; }
 .form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.form select, .form input[type="date"], .form input[type="text"], .form input[type="number"] { width: 100%; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-size: 16px; }
+.form select, .form .dd-btn, .form input[type="date"], .form input[type="text"], .form input[type="number"] { width: 100%; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-size: 16px; }
 .form input.n { font: 500 20px var(--font-mono); }
 .form label.l { display: block; font: 600 11px/1 var(--font-body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .form .chk { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 600; font-size: 14px; }
@@ -424,7 +424,7 @@ body { background: var(--bg-grad); background-attachment: fixed; }
 :root[data-theme="dark"] .btn { background: linear-gradient(135deg, #1b6fe0, #0a4fb0); }
 :root[data-theme="dark"] .btn.sec { background: var(--glass); }
 .dock { border-radius: 999px; padding: 10px 12px 10px 22px; }
-.fld input, .form input, .form select, .form textarea { border-radius: var(--r-in); }
+.fld input, .form input, .form select, .form .dd-btn, .form textarea { border-radius: var(--r-in); }
 .sheet { border-radius: 30px; }
 .toast { border-radius: 999px; }
 
@@ -645,7 +645,7 @@ body::before { content: ""; position: fixed; width: 520px; height: 520px; border
 
 /* Recorrida, formularios y ventanas */
 .rec.changed { border-color: var(--c-ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-ac) 25%, transparent), var(--c-sh); }
-.fld input, .form input, .form select, .form textarea { background: var(--c-gl); border: 1px solid var(--c-gb); border-radius: 22px; color: var(--text); font-family: var(--font-display); }
+.fld input, .form input, .form select, .form .dd-btn, .form textarea { background: var(--c-gl); border: 1px solid var(--c-gb); border-radius: 22px; color: var(--text); font-family: var(--font-display); }
 .fld input:focus, .form input:focus, .form select:focus, .form textarea:focus { border-color: var(--c-ac); }
 .fld label, .form label.l, .form .sub-h { color: var(--c-mu); font-family: var(--font-display); }
 .form .chk, .form .sect { background: var(--c-gl); border: 1px solid var(--c-gb); border-radius: 22px; }
@@ -971,6 +971,29 @@ a.btn { text-decoration: none; }
 .ov.flot .form .btns { margin-top: 6px; }
 .ov.flot .form label.l { margin-bottom: 7px; }
 @media (max-width: 360px) { .cta-head { grid-template-columns: minmax(0, 1fr); } .cta-quick { grid-template-columns: 1fr 1fr; } }
+
+/* Todos los modales: flotantes; el teclado achica el área visible y la hoja se recentra suave */
+.ov.flot { transition: height .22s ease, padding .22s ease; }
+.ov.flot.kb { padding-top: 10px; padding-bottom: 10px; }
+.ov.flot .sheet { max-width: 440px; }
+.dd-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden; clip-path: inset(50%); }
+.dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; width: 100%; padding: 0 12px 0 14px; color: var(--text); -webkit-tap-highlight-color: transparent; }
+.dd-btn .dd-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-btn .dd-chev { flex: none; color: var(--muted); transition: transform .2s ease; }
+.dd-btn[aria-expanded="true"] .dd-chev { transform: rotate(180deg); }
+.dd-btn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.dd-pop { position: fixed; z-index: 130; overflow: auto; overscroll-behavior: contain; padding: 6px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 18px 44px rgba(4,21,43,.28), 0 2px 8px rgba(4,21,43,.12); transform-origin: top center; animation: ddIn .18s cubic-bezier(.2,.9,.25,1.05); -webkit-overflow-scrolling: touch; }
+.dd-pop.up { transform-origin: bottom center; }
+@keyframes ddIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+.dd-opt { display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left; padding: 11px 12px 11px 8px; border: 0; border-radius: 14px; background: transparent; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dd-opt + .dd-opt { margin-top: 2px; }
+.dd-opt:hover, .dd-opt:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); outline: none; }
+.dd-opt.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.dd-chk { flex: none; width: 20px; height: 22px; display: grid; place-items: center; color: var(--accent); }
+.dd-tx { min-width: 0; display: grid; gap: 2px; }
+.dd-tx b { font-weight: 600; font-size: 15px; line-height: 1.25; }
+.dd-tx small { font-size: 13px; line-height: 1.3; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .dd-pop, .ov.flot { animation: none; transition: none; } .dd-btn .dd-chev { transition: none; } }
 
 </style>
 <style id="sp-css">html.sp-on{overflow:hidden}
@@ -1716,17 +1739,87 @@ var cerrarModal = function () {};
 var lockY = 0;
 function bloquearFondo() { var b = document.body; if (b.classList.contains('modal-open')) return; lockY = window.scrollY || 0; b.style.top = (-lockY) + 'px'; b.classList.add('modal-open'); }
 function soltarFondo() { var b = document.body; if (!b.classList.contains('modal-open')) return; b.classList.remove('modal-open'); b.style.top = ''; window.scrollTo(0, lockY); }
+/* ───── Desplegables con la estética de la app (reemplazan al menú nativo del teléfono) ───── */
+var DD = { pop: null, btn: null, sel: null, off: null };
+function cerrarDD(devolverFoco) {
+  if (!DD.pop) return;
+  var b = DD.btn; DD.pop.remove(); DD.pop = null; DD.sel = null;
+  if (b) { b.setAttribute('aria-expanded', 'false'); if (devolverFoco) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } } }
+  DD.btn = null; if (DD.off) { DD.off(); DD.off = null; }
+}
+function ddPartes(op) { var t = String(op.textContent || ''), i = t.indexOf(' — '); return i > 0 ? [t.slice(0, i), t.slice(i + 3)] : [t, '']; }
+function abrirDD(sel, btn) {
+  if (DD.pop && DD.btn === btn) { cerrarDD(true); return; }
+  cerrarDD(false);
+  var a = document.activeElement; if (a && a !== btn && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();  /* baja el teclado antes de abrir */
+  var pop = document.createElement('div'); pop.className = 'dd-pop'; pop.setAttribute('role', 'listbox'); pop.tabIndex = -1;
+  var ops = [].slice.call(sel.options), html = '';
+  ops.forEach(function (o, i) {
+    var p = ddPartes(o), on = i === sel.selectedIndex;
+    html += '<button type="button" class="dd-opt' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-i="' + i + '"' + (o.disabled ? ' disabled' : '') + '>' +
+      '<span class="dd-chk">' + (on ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</span>' +
+      '<span class="dd-tx"><b>' + esc(p[0]) + '</b>' + (p[1] ? '<small>' + esc(p[1]) + '</small>' : '') + '</span></button>';
+  });
+  pop.innerHTML = html; document.body.appendChild(pop);
+  DD.pop = pop; DD.btn = btn; DD.sel = sel; btn.setAttribute('aria-expanded', 'true');
+  function colocar() {
+    var r = btn.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, vt = vv ? vv.offsetTop : 0, w = Math.max(r.width, 240);
+    var left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    pop.style.width = w + 'px'; pop.style.left = left + 'px'; pop.style.maxHeight = '';
+    var h = Math.min(pop.scrollHeight, 360), abajo = vt + vh - r.bottom - 14, arriba = r.top - vt - 14;
+    if (h <= abajo || abajo >= arriba) { pop.style.top = (r.bottom + 6) + 'px'; pop.style.bottom = 'auto'; pop.style.maxHeight = Math.max(120, Math.min(360, abajo)) + 'px'; pop.classList.remove('up'); }
+    else { pop.style.top = 'auto'; pop.style.bottom = (window.innerHeight - r.top + 6) + 'px'; pop.style.maxHeight = Math.max(120, Math.min(360, arriba)) + 'px'; pop.classList.add('up'); }
+  }
+  colocar();
+  function elegir(i) { if (i < 0 || i >= ops.length || ops[i].disabled) return; sel.selectedIndex = i; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); cerrarDD(true); }
+  function foco(i) { var bs = pop.querySelectorAll('.dd-opt'); if (!bs.length) return; i = Math.max(0, Math.min(bs.length - 1, i)); bs[i].focus({ preventScroll: true }); bs[i].scrollIntoView({ block: 'nearest' }); }
+  pop.addEventListener('click', function (e) { var o = e.target.closest('.dd-opt'); if (o) elegir(+o.dataset.i); });
+  function onKey(e) {
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); cerrarDD(true); return; }
+    var bs = [].slice.call(pop.querySelectorAll('.dd-opt')), i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); foco(i + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); foco(i < 0 ? 0 : i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); foco(0); } else if (e.key === 'End') { e.preventDefault(); foco(bs.length - 1); }
+    else if (e.key === 'Tab') { cerrarDD(false); }
+  }
+  function fuera(e) { if (pop.contains(e.target) || btn.contains(e.target)) return; cerrarDD(false); }
+  function mover(e) { if (e && e.target && pop.contains(e.target)) return; colocar(); }
+  document.addEventListener('keydown', onKey, true); document.addEventListener('pointerdown', fuera, true);
+  window.addEventListener('resize', mover); window.addEventListener('scroll', mover, true);
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', mover); window.visualViewport.addEventListener('scroll', mover); }
+  DD.off = function () {
+    document.removeEventListener('keydown', onKey, true); document.removeEventListener('pointerdown', fuera, true);
+    window.removeEventListener('resize', mover); window.removeEventListener('scroll', mover, true);
+    if (window.visualViewport) { window.visualViewport.removeEventListener('resize', mover); window.visualViewport.removeEventListener('scroll', mover); }
+  };
+  var on = pop.querySelector('.dd-opt.on') || pop.querySelector('.dd-opt'); if (on) { on.focus({ preventScroll: true }); on.scrollIntoView({ block: 'nearest' }); }
+}
+function mejorarSelects(root) {
+  [].slice.call(root.querySelectorAll('select')).forEach(function (sel) {
+    if (sel.dataset.dd) return; sel.dataset.dd = '1';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dd-btn';
+    btn.id = 'dd-' + (sel.id || Math.random().toString(36).slice(2, 8));
+    btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+    function pintar() { var o = sel.options[sel.selectedIndex]; btn.innerHTML = '<span class="dd-val">' + esc(o ? ddPartes(o)[0] : '') + '</span><svg class="dd-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'; }
+    pintar(); sel.addEventListener('change', pintar);
+    sel.classList.add('dd-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    sel.parentNode.insertBefore(btn, sel);
+    var lab = sel.id && root.querySelector('label[for="' + sel.id + '"]'); if (lab) lab.setAttribute('for', btn.id);
+    btn.addEventListener('click', function () { abrirDD(sel, btn); });
+    btn.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrirDD(sel, btn); } });
+  });
+}
+
 function abrirModal(html, onReady, opts) {
   var root = document.getElementById('modalRoot');
   var prev = document.activeElement;
   soltarFondo();
-  root.innerHTML = '<div class="ov' + (opts && opts.flotante ? ' flot' : '') + '" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTit">' + html + '</div></div>';
+  root.innerHTML = '<div class="ov flot" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTit">' + html + '</div></div>';
   var ov = document.getElementById('ov');
   var sheet = ov.querySelector('.sheet');
   var vv = window.visualViewport;
   bloquearFondo();
   /* Con el teclado abierto, la hoja se acomoda al área que de verdad se ve (arriba del teclado) y el fondo no se mueve. */
-  function ajustar() { if (!vv) return; ov.style.bottom = 'auto'; ov.style.top = vv.offsetTop + 'px'; ov.style.height = vv.height + 'px'; }
+  function ajustar() { if (!vv) return; var kb = (window.innerHeight - vv.height) > 120; ov.style.bottom = 'auto'; ov.style.top = vv.offsetTop + 'px'; ov.style.height = vv.height + 'px'; ov.classList.toggle('kb', kb); }
   function centrar(el) { if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } } }
   function alEnfocar(e) { var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) { setTimeout(function () { ajustar(); centrar(t); }, 320); } }
   if (vv) { vv.addEventListener('resize', ajustar); vv.addEventListener('scroll', ajustar); ajustar(); }
@@ -1749,7 +1842,7 @@ function abrirModal(html, onReady, opts) {
     else { e.target.blur(); if (principal && !principal.disabled) principal.click(); }
   });
   cerrarModal = function () {
-    root.innerHTML = ''; document.removeEventListener('keydown', onKey);
+    cerrarDD(false); root.innerHTML = ''; document.removeEventListener('keydown', onKey);
     if (vv) { vv.removeEventListener('resize', ajustar); vv.removeEventListener('scroll', ajustar); }
     soltarFondo();
     if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) { prev.focus(); } }
@@ -1759,6 +1852,7 @@ function abrirModal(html, onReady, opts) {
   ov.addEventListener('mousedown', function (e) { if (e.target === ov) { var a = document.activeElement; if (a && a.blur) a.blur(); cerrarModal(); } });
   var first = root.querySelector('input,select'); if (first) first.focus({ preventScroll: true });
   if (onReady) onReady(root);
+  mejorarSelects(sheet);
 }
 
 function toast(msg, err) {
