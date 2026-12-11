@@ -844,7 +844,7 @@ html.touring .rise { opacity: 1 !important; transform: none !important; }
 .faq[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--c-gb, var(--line))); }
 .faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 18px; min-height: 56px; font: 600 15.5px/1.35 var(--font-body); color: var(--text); }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary .q { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.faq summary .fq { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .faq summary .chev { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .25s; margin-right: 4px; }
 .faq[open] summary .chev { transform: rotate(-135deg); }
 .faq .a { padding: 0 18px 18px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
@@ -887,6 +887,53 @@ a.btn { text-decoration: none; }
 .ay-contacto .btn { max-width: 100%; white-space: normal; min-width: 0; }
 .brand .name { min-width: 0; }
 .top .chip-user .nm { max-width: 14ch; }
+
+/* Mi cuenta + Usuarios */
+.chip-user .who { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 999px; min-width: 0; }
+.chip-user .who:focus-visible { outline: 2px solid var(--accent, #4aa3ff); outline-offset: 3px; }
+.chip-user .who .av { transition: transform .2s; }
+.chip-user .who:hover .av { transform: scale(1.06); }
+@media (max-width: 1000px) { .chip-user { display: flex !important; } .chip-user .av { width: 40px; height: 40px; } }
+.form input[type="password"] { width: 100%; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-size: 16px; color: inherit; box-sizing: border-box; }
+.cta-box { display: grid; gap: 12px; }
+.cta-who { display: flex; align-items: center; gap: 14px; margin: 4px 0 6px; min-width: 0; }
+.cta-who .av { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font: 700 18px var(--font-display); }
+.cta-who b { display: block; font: 600 18px/1.2 var(--font-body); overflow-wrap: anywhere; }
+.cta-who span { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+.cta-sep { height: 1px; background: var(--line); margin: 6px 0; }
+.cta-box .btns { flex-wrap: wrap; }
+.cta-box .btns .btn { min-width: 0; max-width: 100%; white-space: normal; text-align: center; }
+.cta-ok { color: var(--green-ink, #1a7f4b); font-size: 13.5px; font-weight: 600; min-height: 18px; }
+
+.usr-hero { display: grid; gap: 14px; padding: 22px; border-radius: var(--r-card, 26px); background: var(--c-gl, var(--surface)); border: 1px solid var(--c-gb, var(--line)); box-shadow: var(--c-sh, none); min-width: 0; }
+.usr-hero > * { min-width: 0; }
+.usr-hero h1 { margin: 0; font: 300 clamp(26px, 7vw, 40px)/1.05 var(--font-display); letter-spacing: -.04em; overflow-wrap: break-word; }
+.usr-hero h1 b { font-weight: 700; }
+.usr-hero p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; max-width: 64ch; }
+.usr-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.usr-roles div { padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 7%, transparent); border: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; color: var(--muted); min-width: 0; overflow-wrap: break-word; }
+.usr-roles b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+.usr-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.usr-acts .btn { min-width: 0; max-width: 100%; white-space: normal; text-align: center; }
+.usr-list { display: grid; gap: 10px; margin-top: 18px; }
+.usr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; align-items: center; padding: 14px 16px; border-radius: 22px; background: var(--c-gl, var(--surface)); border: 1px solid var(--c-gb, var(--line)); min-width: 0; }
+.usr.off { opacity: .6; }
+.usr .av { grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font: 700 15px var(--font-display); }
+.usr .nm { font: 600 16px/1.25 var(--font-body); overflow-wrap: anywhere; min-width: 0; }
+.usr .nm small { display: block; font: 500 12.5px var(--font-body); color: var(--muted); overflow-wrap: anywhere; }
+.usr .tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.usr .tg { font: 600 11.5px/1 var(--font-body); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.usr .tg.r-admin { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.usr .tg.aviso { color: var(--amber-ink, #9a6200); border-color: color-mix(in srgb, var(--amber, #f2a900) 50%, transparent); }
+.usr .tg.baja { color: var(--red-ink); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.usr .ac { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.usr .ac .btn { min-width: 0; max-width: 100%; white-space: normal; }
+.cta-clave { font: 700 clamp(20px, 6vw, 26px)/1.2 var(--font-mono); letter-spacing: .04em; padding: 14px 16px; border-radius: 16px; background: var(--surface-2); border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); text-align: center; overflow-wrap: anywhere; user-select: all; }
+.cta-datos { display: grid; gap: 8px; }
+.cta-datos .f { display: grid; gap: 4px; }
+.cta-aviso { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--amber, #f2a900) 14%, transparent); border: 1px solid color-mix(in srgb, var(--amber, #f2a900) 38%, transparent); font-size: 13.5px; line-height: 1.45; }
+@media (max-width: 430px) { .top .brand .sep, .top .brand .name { display: none !important; } }
+.cta-datos label.l { display: block; font: 600 11px/1 var(--font-body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 
 </style>
 <style id="sp-css">html.sp-on{overflow:hidden}
@@ -1551,6 +1598,7 @@ function render() {
   var act = document.activeElement, actId = act && act.id, ss = act && act.selectionStart, se = act && act.selectionEnd;
   var html;
   if (S.vista === 'ayuda') html = vAyuda();
+  else if (S.vista === 'usuarios') html = vUsuarios();
   else if (S.sinDb) html = '<div class="wrap" style="padding:40px 20px"><div class="err-box"><b>Esta vista no puede guardar datos.</b><p>Abrí la app desde tu cuenta de Claude para ver y cargar la flota.</p></div></div>';
   else if (S.error) html = '<div class="wrap" style="padding:40px 20px"><div class="err-box"><b>No se pudieron leer los datos.</b><p>' + esc(S.error) + '</p></div></div>';
   else if (S.cargando) html = '<div class="wrap" style="padding:40px 20px"><div class="grid-cards"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>' + (S.lento ? '<p style="color:var(--muted);margin-top:16px">Está tardando más de lo normal en conectar. Revisá la conexión de internet.</p>' : '') + '</div>';
@@ -2002,9 +2050,10 @@ iconoTema();
 function ruta() {
   var h = (location.hash || '#resumen').slice(1);
   if (h.indexOf('vehiculo-') === 0) { S.vista = 'ficha'; S.movil = h.slice(9); }
-  else if (['resumen', 'flota', 'recorrida', 'reglas', 'ayuda'].indexOf(h) >= 0) S.vista = h;
+  else if (['resumen', 'flota', 'recorrida', 'reglas', 'ayuda', 'usuarios'].indexOf(h) >= 0) S.vista = h;
   else S.vista = 'resumen';
   animar = true; window.scrollTo(0, 0); render();
+  if (S.vista === 'usuarios' && typeof cargarUsuarios === 'function') cargarUsuarios();
 }
 window.addEventListener('hashchange', ruta);
 
@@ -2013,7 +2062,8 @@ function ordenar(a, b) { if (a.tipo !== b.tipo) return a.tipo === 'camion' ? -1 
 function iniciales(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase(); }
 function pintarUsuario() {
   var n = S.yoNombre || '';
-  document.getElementById('chipUser').innerHTML = n ? '<span class="nm">' + esc(n) + '</span><span class="av">' + esc(iniciales(n)) + '</span>' : '';
+  var inner = '<span class="nm">' + esc(n) + '</span><span class="av">' + esc(iniciales(n)) + '</span>';
+  document.getElementById('chipUser').innerHTML = !n ? '' : (window.claude && window.claude.cuenta ? '<button class="who" type="button" aria-label="Mi cuenta: ' + esc(n) + '" title="Mi cuenta">' + inner + '</button>' : inner);
 }
 async function resolverNombres() {
   if (!S.user || !S.user.profiles) return;
@@ -2036,6 +2086,7 @@ async function arrancar() {
       try { var cw = S.user.can ? await S.user.can('data.write') : null; S.canWrite = cw === null || cw === undefined ? null : !!cw; } catch (e) {}
     }
   } catch (e) {}
+  if (S.vista === 'usuarios' && typeof cargarUsuarios === 'function') cargarUsuarios();
   S.db.collection('vehiculos').onSnapshot(function (snap) {
     S.vehiculos = snap.docs.map(function (d) { var x = clone(d.data() || {}); x.movil = x.movil || d.id; return x; }).sort(ordenar);
     if (!snap.metadata || !snap.metadata.fromCache || S.vehiculos.length) { clearTimeout(temporizador); S.cargando = false; S.lento = false; }
@@ -2078,6 +2129,7 @@ function vehiculoDemo() {
   return mejor ? mejor.movil : null;
 }
 
+function esAdminTour() { try { return typeof esAdmin === 'function' && esAdmin(); } catch (e) { return false; } }
 function tourPasos(dm) {
   var mob = esMovil(), a = Math.round(F.ALERTA * 100);
   var fh = dm ? '#vehiculo-' + dm : '#flota';
@@ -2103,10 +2155,11 @@ function tourPasos(dm) {
     { sec: 'recorrida', hash: '#recorrida', sel: '.dock', t: 'Guardar todo junto', d: 'Abajo te cuenta cuántos vehículos tienen lectura nueva. Al tocar <b>Guardar</b> se cargan todos. Ojo: <b>hasta que no guardes, los números no quedan guardados</b>.' },
     { sec: 'reglas', hash: '#reglas', sel: '.rule', t: 'Las reglas de mantenimiento', d: 'Cada tipo de vehículo tiene sus intervalos: cada cuántos km u horas toca el aceite, el engrase, la caja y la grúa. Acá los ves todos.' },
     { sec: 'reglas', hash: '#reglas', sel: '[data-accion="editar-perfil"]', t: 'Cambiar un intervalo', d: 'Tocás <b>Editar</b>, cambiás el número y se recalcula todo lo de ese tipo de vehículo. Si el cambio es para un solo móvil, se hace en su ficha.' },
+    { sec: 'cierre', hash: '#resumen', sel: '#chipUser .who', t: 'Tu cuenta', d: 'Tocá tu círculo con las iniciales para <b>cambiar tu clave</b> o cerrar sesión.' + (esAdminTour() ? ' Como administrador, desde acá también entrás a <b>Usuarios</b>: creás gente nueva, cambiás roles y das claves nuevas.' : '') },
     { sec: 'cierre', hash: '#resumen', sel: '#themeBtn', t: 'Modo claro y oscuro', d: 'Cambiá cómo se ve la app: claro para el día, oscuro para la noche.' },
     { sec: 'cierre', hash: '#resumen', sel: '#helpBtn', t: 'La ayuda, siempre a mano', d: 'Con este botón volvés a ver el recorrido (completo o por partes) y encontrás las <b>preguntas frecuentes</b>, con los pasos para cada cosa.' },
     { hero: 'fin' }
-  ];
+  ].filter(function (p) { return p.sel !== "#chipUser .who" || document.querySelector("#chipUser .who"); });
 }
 
 /* ───────── motor del recorrido ───────── */
@@ -2161,6 +2214,12 @@ function tourColocar(t) {
   var st = TOUR.steps[TOUR.i];
   var card = TOUR.el.querySelector('.tour-card'), spot = TOUR.el.querySelector('.tour-spot');
   var vw = window.innerWidth, vh = window.innerHeight, pad = 8;
+  var modalY = null, ovEl = st && st.modal ? document.querySelector('.ov') : null;
+  if (ovEl) {  /* el cartel va arriba de todo y la hoja se acomoda debajo: nunca se tapan */
+    var chm = card.offsetHeight || 230;
+    ovEl.style.boxSizing = 'border-box'; ovEl.style.paddingTop = (chm + 26) + 'px'; ovEl.style.alignItems = 'end'; modalY = 10;
+    var shEl = ovEl.querySelector('.sheet'); if (shEl) shEl.style.maxHeight = '100%';
+  }
   var r = t ? t.getBoundingClientRect() : null, hole = null;
   if (r) {
     var top = Math.max(8, r.top - pad), bottom = Math.min(vh - 8, r.bottom + pad), left = Math.max(4, r.left - pad), right = Math.min(vw - 4, r.right + pad);
@@ -2171,6 +2230,7 @@ function tourColocar(t) {
   tourEscudos(hole, !!(st && st.act));
   var cw = card.offsetWidth || 360, ch = card.offsetHeight || 230, x, y, safe = 12;
   if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
+  else if (st && st.modal && modalY != null) { x = (vw - cw) / 2; y = modalY; }
   else if (vw <= 1000) {
     x = (vw - cw) / 2;
     var below = vh - r.bottom, above = r.top;
@@ -2366,12 +2426,21 @@ var FAQ = [
     { q: '¿Puedo crear una regla nueva para un tipo de vehículo?', a: li(['En <b>Reglas</b> tocá <b>Agregar regla nueva</b>.', 'Poné el nombre y los intervalos.', 'Después, en la ficha del vehículo, <b>Editar datos</b> → <b>Reglas que usa</b> y elegí la nueva.']) },
     { q: '¿Se puede avisar antes de que venza?', a: '<p>Sí. En <b>Reglas</b> está el botón <b>«Avisar con ' + Math.round(F.ALERTA * 100) + '% de margen»</b>. Si lo subís, los controles pasan a amarillo con más anticipación.</p>' }
   ] },
+  { g: 'Mi cuenta y usuarios', items: [
+    { q: '¿Cómo cambio mi clave?', a: li(['Tocá tu <b>círculo con las iniciales</b>, arriba a la derecha.', 'En «Mi cuenta» escribí tu clave actual y dos veces la nueva (mínimo 6 caracteres).', 'Tocá <b>Cambiar clave</b>. Desde ese momento vale la nueva.']) + '<p>Podés cambiarla las veces que quieras.</p>' },
+    { q: 'Me olvidé la clave', a: '<p>Pedile a un <b>administrador</b> que te genere una clave nueva (en Usuarios → <b>Dar clave nueva</b>). Te va a pasar una clave temporal; al entrar, la app te pide que elijas la tuya.</p>' },
+    { q: 'Dice «Demasiados intentos»', a: '<p>Por seguridad, después de 5 intentos con la clave equivocada el usuario se bloquea <b>5 minutos</b>. Esperá y probá de nuevo con la clave correcta.</p>' },
+    { q: '¿Qué puede hacer cada rol?', a: '<p><b>Administrador:</b> ve todo, carga datos y maneja los usuarios.</p><p><b>Editor:</b> ve todo y carga lecturas, services y datos.</p><p><b>Solo lectura:</b> solo mira, no puede cargar ni cambiar nada.</p>' },
+    { q: 'Cómo creo un usuario nuevo (administradores)', a: li(['Tocá tu círculo de iniciales → <b>Administrar usuarios</b>.', 'Tocá <b>Nuevo usuario</b> y completá nombre, usuario y qué puede hacer.', 'Te muestra una <b>clave temporal</b> (una sola vez). Copiá el mensaje o mandalo por WhatsApp.', 'La persona entra con ese usuario y esa clave, y elige la suya.']) },
+    { q: 'Cómo le saco el acceso a alguien (administradores)', a: li(['En <b>Usuarios</b>, tocá <b>Editar</b> en esa persona.', 'Destildá <b>Puede entrar a la app</b> y guardá.']) + '<p>Sus cargas anteriores quedan en el historial. Si después querés volver a darle acceso, lo volvés a tildar.</p>' },
+    { q: 'Cómo cambio el rol de alguien (administradores)', a: li(['En <b>Usuarios</b>, tocá <b>Editar</b> en esa persona.', 'Elegí el rol nuevo y guardá. Rige al instante.']) + '<p>Siempre tiene que quedar al menos un administrador.</p>' }
+  ] },
   { g: 'Si algo no anda', items: [
-    { q: 'Los botones para guardar están apagados', a: '<p>Tu usuario es de <b>solo lectura</b>: puede ver todo pero no modificar. Si necesitás cargar datos, pedí una clave con permiso de edición.</p>' },
+    { q: 'Los botones para guardar están apagados', a: '<p>Tu usuario es de <b>solo lectura</b>: puede ver todo pero no modificar. Si necesitás cargar datos, pedile a un administrador que te cambie el rol a <b>Editor</b> (está en Mi cuenta → Administrar usuarios).</p>' },
     { q: 'Dice «No se pudieron leer los datos» o tarda mucho en cargar', a: li(['Revisá que tengas internet.', 'Cerrá la app y abrila de nuevo.', 'Si sigue igual, escribinos por WhatsApp (abajo) y lo vemos.']) },
     { q: 'Guardé algo y no lo veo', a: '<p>Puede tardar unos segundos en aparecer. Mirá el <b>Historial</b> del vehículo: si está ahí, está guardado. Si no está y te avisó que no pudo guardar, revisá la conexión y probá de nuevo.</p>' },
-    { q: '¿Quién cargó cada dato?', a: '<p>En el <b>Historial</b> de cada vehículo figura cada lectura, service y corrección con la fecha y el nombre de quien la cargó. Por eso es importante entrar siempre con tu nombre.</p>' },
-    { q: '¿Puedo usarla en dos aparatos a la vez?', a: '<p>Sí. Entrás con el mismo nombre y clave en cada uno y ves los mismos datos, al día.</p>' },
+    { q: '¿Quién cargó cada dato?', a: '<p>En el <b>Historial</b> de cada vehículo figura cada lectura, service y corrección con la fecha y el nombre de quien la cargó. Como cada persona entra con su propio usuario, siempre se sabe quién fue.</p>' },
+    { q: '¿Puedo usarla en dos aparatos a la vez?', a: '<p>Sí. Entrás con tu mismo usuario y clave en cada uno y ves los mismos datos, al día.</p>' },
     { q: '¿Cómo vuelvo a ver el recorrido o cambio a modo oscuro?', a: '<p>El recorrido está arriba de esta pantalla, completo o por partes. El modo claro/oscuro se cambia con el botón de la luna o el sol, arriba a la derecha.</p>' }
   ] }
 ];
@@ -2380,7 +2449,7 @@ function vAyuda() {
   var chips = [['resumen', 'Resumen'], ['flota', 'Flota'], ['ficha', 'Ficha: lectura y service'], ['recorrida', 'Recorrida'], ['reglas', 'Reglas']].map(function (c) { return '<button type="button" data-tour-sec="' + c[0] + '">' + c[1] + '</button>'; }).join('');
   var grupos = FAQ.map(function (g, gi) {
     return '<div class="ay-grupo" data-g="' + gi + '"><div class="sec-h"><h2>' + esc(g.g) + '</h2><span class="ct">' + g.items.length + ' preguntas</span></div>' +
-      g.items.map(function (it) { return '<details class="faq" data-k="' + esc(norm(it.q + ' ' + it.a.replace(/<[^>]+>/g, ' '))) + '"><summary><span class="q">' + esc(it.q) + '</span><i class="chev"></i></summary><div class="a">' + it.a + '</div></details>'; }).join('') + '</div>';
+      g.items.map(function (it) { return '<details class="faq" data-k="' + esc(norm(it.q + ' ' + it.a.replace(/<[^>]+>/g, ' '))) + '"><summary><span class="fq">' + esc(it.q) + '</span><i class="chev"></i></summary><div class="a">' + it.a + '</div></details>'; }).join('') + '</div>';
   }).join('');
   var ley = [['vencido', 'Ya se pasó el intervalo. Hay que hacerlo.'], ['proximo', 'Falta poco: queda el ' + Math.round(F.ALERTA * 100) + '% del intervalo o menos.'], ['ok', 'Todo en orden, falta bastante.'], ['sin', 'Falta cargar algún dato para poder calcularlo.'], ['omitido', 'Control que se dejó sin seguimiento.']]
     .map(function (x) { return '<div class="it">' + pill(x[0]) + '<span class="tx">' + esc(x[1]) + '</span></div>'; }).join('');
@@ -2422,6 +2491,161 @@ document.addEventListener('click', function (e) {
 });
 
 (function () { var hb = document.getElementById('helpBtn'); if (hb) hb.innerHTML = ICON.help; })();
+
+/* ═════════ Mi cuenta + administración de usuarios ═════════
+   Solo funciona en la versión web (la que tiene window.claude.cuenta). Va dentro del cierre de la app. */
+var CU = { lista: null, cargando: false, err: '' };
+var ROL_TXT = { admin: 'Administrador', editor: 'Editor', lector: 'Solo lectura' };
+var ROL_DET = { admin: 'Ve todo, carga datos y maneja los usuarios.', editor: 'Ve todo y carga lecturas, services y datos.', lector: 'Solo mira: no puede cargar ni cambiar nada.' };
+function cuentaApi() { return window.claude && window.claude.cuenta ? window.claude.cuenta : null; }
+function esAdmin() { var c = cuentaApi(); return !!(c && c.rol === 'admin'); }
+function idLimpio(t) { return String(t || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+/* ───── Mi cuenta ───── */
+function modalCuenta() {
+  var c = cuentaApi(); if (!c) return;
+  abrirModal('<h2 id="mTit">Mi cuenta</h2><div class="cta-box">' +
+    '<div class="cta-who"><span class="av">' + esc(iniciales(c.nombre)) + '</span><div style="min-width:0"><b>' + esc(c.nombre) + '</b><span>usuario: ' + esc(c.usuario) + ' · ' + esc(ROL_TXT[c.rol] || c.rol) + '</span></div></div>' +
+    '<div class="cta-sep"></div><div class="form"><div class="sub-h">Cambiar mi clave</div>' +
+    '<div><label class="l" for="c-act">Clave actual</label><input id="c-act" type="password" autocomplete="current-password"></div>' +
+    '<div><label class="l" for="c-n1">Clave nueva (mínimo 6)</label><input id="c-n1" type="password" autocomplete="new-password"></div>' +
+    '<div><label class="l" for="c-n2">Repetí la clave nueva</label><input id="c-n2" type="password" autocomplete="new-password"></div>' +
+    '<div class="errtx" id="c-err"></div><div class="cta-ok" id="c-ok"></div>' +
+    '<div class="btns"><button class="btn" type="button" id="c-go">Cambiar clave</button></div></div>' +
+    '<div class="cta-sep"></div><div class="btns" style="justify-content:flex-start">' +
+    (esAdmin() ? '<button class="btn sec" type="button" id="c-usr">Administrar usuarios</button>' : '') +
+    '<button class="btn sec" type="button" id="c-out">Cerrar sesión</button><button class="btn sec" type="button" id="c-x">Cerrar</button></div></div>', function (root) {
+    var q = function (i) { return root.querySelector(i); };
+    q('#c-x').onclick = function () { cerrarModal(); };
+    q('#c-out').onclick = function () { c.salir(); };
+    var u = q('#c-usr'); if (u) u.onclick = function () { cerrarModal(); location.hash = 'usuarios'; };
+    q('#c-go').onclick = async function () {
+      var a = q('#c-act').value, n1 = q('#c-n1').value, n2 = q('#c-n2').value, err = q('#c-err'), ok = q('#c-ok'), b = q('#c-go');
+      err.textContent = ''; ok.textContent = '';
+      if (!a) { err.textContent = 'Poné tu clave actual.'; return; }
+      if (n1.length < 6) { err.textContent = 'La clave nueva tiene que tener al menos 6 caracteres.'; return; }
+      if (n1 !== n2) { err.textContent = 'Las dos claves nuevas no coinciden.'; return; }
+      if (n1 === a) { err.textContent = 'La clave nueva tiene que ser distinta de la actual.'; return; }
+      b.disabled = true;
+      try { await c.cambiarClave(a, n1); ok.textContent = 'Listo, tu clave quedó cambiada.'; q('#c-act').value = q('#c-n1').value = q('#c-n2').value = ''; }
+      catch (e) { err.textContent = e.code === 'clave' ? 'La clave actual no es correcta.' : (e.code === 'bloqueo' || e.code === 'dato') ? e.message : 'No se pudo cambiar. Revisá la conexión.'; }
+      b.disabled = false;
+    };
+  });
+}
+
+/* ───── Usuarios (solo administradores) ───── */
+async function cargarUsuarios() {
+  var c = cuentaApi(); if (!c || !esAdmin()) return;
+  CU.cargando = true; CU.err = '';
+  try { CU.lista = await c.usuarios.listar(); } catch (e) { CU.err = e.message || 'No se pudo leer la lista.'; }
+  CU.cargando = false; if (S.vista === 'usuarios') render();
+}
+function vUsuarios() {
+  var c = cuentaApi();
+  if (!c || !esAdmin()) return '<div class="wrap" style="padding:40px 20px"><div class="err-box"><b>Esta sección es solo para administradores.</b></div></div>';
+  var roles = ['admin', 'editor', 'lector'].map(function (r) { return '<div><b>' + ROL_TXT[r] + '</b>' + ROL_DET[r] + '</div>'; }).join('');
+  var lista;
+  if (CU.err) lista = '<div class="err-box"><b>No se pudo leer la lista.</b><p>' + esc(CU.err) + '</p></div>';
+  else if (!CU.lista) lista = '<div class="skel"></div>';
+  else lista = CU.lista.map(function (u) {
+    var yo = u.usuario === c.usuario;
+    return '<div class="usr' + (u.activo ? '' : ' off') + '"><span class="av">' + esc(iniciales(u.nombre)) + '</span>' +
+      '<div class="nm">' + esc(u.nombre) + (yo ? ' (vos)' : '') + '<small>usuario: ' + esc(u.usuario) + '</small></div>' +
+      '<div class="tags"><span class="tg r-' + esc(u.rol) + '">' + esc(ROL_TXT[u.rol] || u.rol) + '</span>' +
+      (u.activo ? '' : '<span class="tg baja">Desactivado</span>') + (u.cambiar && u.activo ? '<span class="tg aviso">Todavía no eligió su clave</span>' : '') + '</div>' +
+      '<div class="ac"><button class="btn sec sm" type="button" data-cu="editar" data-u="' + esc(u.usuario) + '">Editar</button>' +
+      (yo ? '' : '<button class="btn sec sm" type="button" data-cu="reset" data-u="' + esc(u.usuario) + '">Dar clave nueva</button>') + '</div></div>';
+  }).join('');
+  return '<div class="wrap" style="padding-top:26px"><div class="usr-hero"><h1><b>Usuarios</b> de la app</h1>' +
+    '<p>Cada persona entra con su propio usuario y su propia clave. Desde acá creás usuarios, les asignás qué pueden hacer y, si alguien se olvida la clave, le generás una nueva.</p>' +
+    '<div class="usr-roles">' + roles + '</div>' +
+    '<div class="usr-acts"><button class="btn" type="button" data-cu="nuevo">Nuevo usuario</button></div></div>' +
+    '<div class="usr-list">' + lista + '</div><div style="height:40px"></div></div>';
+}
+function selRol(sel) { return ['admin', 'editor', 'lector'].map(function (r) { return '<option value="' + r + '"' + (r === sel ? ' selected' : '') + '>' + ROL_TXT[r] + ' — ' + ROL_DET[r] + '</option>'; }).join(''); }
+
+function modalClaveTemp(nombre, usuario, clave, nuevo) {
+  var link = location.origin + location.pathname;
+  var msg = 'Hola ' + String(nombre).split(/\s+/)[0] + ', te dejo el acceso a Control de flota:\n' + link + '\nUsuario: ' + usuario + '\nClave temporal: ' + clave + '\nAl entrar te va a pedir que elijas tu propia clave.';
+  abrirModal('<h2 id="mTit">' + (nuevo ? 'Usuario creado' : 'Clave nueva lista') + '</h2><p class="sub">Pasale estos datos a ' + esc(nombre) + '.</p><div class="cta-box">' +
+    '<div class="cta-datos"><div class="f"><label class="l">Usuario</label><div class="cta-clave">' + esc(usuario) + '</div></div><div class="f"><label class="l">Clave temporal</label><div class="cta-clave">' + esc(clave) + '</div></div></div>' +
+    '<div class="cta-aviso"><b>Esta clave se muestra una sola vez.</b> Después no se puede volver a ver: si se pierde, se genera otra. Al entrar, ' + esc(nombre) + ' va a tener que elegir la suya.</div>' +
+    '<div class="cta-ok" id="t-ok"></div><div class="btns"><button class="btn sec" type="button" id="t-cp">Copiar mensaje</button><a class="btn" id="t-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">Mandar por WhatsApp</a><button class="btn sec" type="button" id="t-x">Listo</button></div></div>', function (root) {
+    root.querySelector('#t-x').onclick = function () { cerrarModal(); };
+    root.querySelector('#t-cp').onclick = async function () {
+      var ok = root.querySelector('#t-ok');
+      try { await navigator.clipboard.writeText(msg); ok.textContent = 'Mensaje copiado.'; }
+      catch (e) { var ta = document.createElement('textarea'); ta.value = msg; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok.textContent = 'Mensaje copiado.'; } catch (x) { ok.textContent = 'No se pudo copiar: anotá los datos de arriba.'; } ta.remove(); }
+    };
+  });
+}
+function modalUsuarioNuevo() {
+  var c = cuentaApi();
+  abrirModal('<h2 id="mTit">Nuevo usuario</h2><p class="sub">Va a entrar con el usuario que elijas y una clave temporal que se genera sola.</p><div class="form">' +
+    '<div><label class="l" for="n-nom">Nombre de la persona</label><input id="n-nom" type="text" autocomplete="off" placeholder="Por ejemplo: Pedro Álvarez"></div>' +
+    '<div><label class="l" for="n-usu">Usuario para entrar</label><input id="n-usu" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="pedro"><p class="hint">De 3 a 24 letras o números, sin espacios ni acentos.</p></div>' +
+    '<div><label class="l" for="n-rol">Qué puede hacer</label><select id="n-rol">' + selRol('editor') + '</select></div>' +
+    '<div class="errtx" id="n-err"></div><div class="btns"><button class="btn sec" type="button" id="n-no">Cancelar</button><button class="btn" type="button" id="n-ok">Crear usuario</button></div></div>', function (root) {
+    var q = function (i) { return root.querySelector(i); }, tocado = false;
+    q('#n-usu').oninput = function () { tocado = true; };
+    q('#n-nom').oninput = function () { if (!tocado) q('#n-usu').value = idLimpio(q('#n-nom').value.split(/\s+/)[0]).replace(/[^a-z0-9._-]/g, ''); };
+    q('#n-no').onclick = function () { cerrarModal(); };
+    q('#n-ok').onclick = async function () {
+      var nom = q('#n-nom').value.trim(), usu = idLimpio(q('#n-usu').value), rol = q('#n-rol').value, err = q('#n-err');
+      if (!nom) { err.textContent = 'Poné el nombre de la persona.'; return; }
+      if (!/^[a-z0-9._-]{3,24}$/.test(usu)) { err.textContent = 'El usuario tiene que tener de 3 a 24 letras o números, sin espacios.'; return; }
+      q('#n-ok').disabled = true; err.textContent = '';
+      try { var r = await c.usuarios.nuevo({ usuario: usu, nombre: nom, rol: rol }); cargarUsuarios(); modalClaveTemp(nom, r.usuario, r.clave, true); }
+      catch (e) { q('#n-ok').disabled = false; err.textContent = e.code === 'dato' || e.code === 'permiso' ? e.message : 'No se pudo crear. Revisá la conexión.'; }
+    };
+  });
+}
+function modalUsuarioEditar(id) {
+  var c = cuentaApi(), u = (CU.lista || []).filter(function (x) { return x.usuario === id; })[0]; if (!u) return;
+  var yo = id === c.usuario;
+  abrirModal('<h2 id="mTit">Editar a ' + esc(u.nombre) + '</h2><p class="sub">Usuario: ' + esc(u.usuario) + '</p><div class="form">' +
+    '<div><label class="l" for="e-nom">Nombre</label><input id="e-nom" type="text" autocomplete="off" value="' + esc(u.nombre) + '"></div>' +
+    '<div><label class="l" for="e-rol">Qué puede hacer</label><select id="e-rol">' + selRol(u.rol) + '</select></div>' +
+    '<label class="chk"><input type="checkbox" id="e-act"' + (u.activo ? ' checked' : '') + (yo ? ' disabled' : '') + '>Puede entrar a la app</label>' +
+    (yo ? '<p class="hint">No podés desactivarte a vos mismo. Siempre tiene que quedar al menos un administrador.</p>' : '<p class="hint">Si lo desactivás, no puede entrar pero sus cargas anteriores se conservan en el historial.</p>') +
+    '<div class="errtx" id="e-err"></div><div class="btns"><button class="btn sec" type="button" id="e-no">Cancelar</button><button class="btn" type="button" id="e-ok">Guardar</button></div></div>', function (root) {
+    var q = function (i) { return root.querySelector(i); };
+    q('#e-no').onclick = function () { cerrarModal(); };
+    q('#e-ok').onclick = async function () {
+      var nom = q('#e-nom').value.trim(), err = q('#e-err');
+      if (!nom) { err.textContent = 'Falta el nombre.'; return; }
+      q('#e-ok').disabled = true; err.textContent = '';
+      try {
+        await c.usuarios.editar({ usuario: id, nombre: nom, rol: q('#e-rol').value, activo: yo ? undefined : q('#e-act').checked });
+        cerrarModal(); toast('Cambios guardados.'); await cargarUsuarios();
+        if (yo) { pintarUsuario(); }
+        S.yoNombre = c.nombre; pintarUsuario();
+      } catch (e) { q('#e-ok').disabled = false; err.textContent = e.code === 'dato' || e.code === 'permiso' ? e.message : 'No se pudo guardar. Revisá la conexión.'; }
+    };
+  });
+}
+function modalUsuarioReset(id) {
+  var c = cuentaApi(), u = (CU.lista || []).filter(function (x) { return x.usuario === id; })[0]; if (!u) return;
+  abrirModal('<h2 id="mTit">Dar clave nueva a ' + esc(u.nombre) + '</h2><p class="sub">Se genera una clave temporal. La clave que tenía deja de funcionar ahora mismo y, al entrar, va a tener que elegir otra.</p><div class="form"><div class="errtx" id="r-err"></div>' +
+    '<div class="btns"><button class="btn sec" type="button" id="r-no">Cancelar</button><button class="btn" type="button" id="r-ok">Generar clave nueva</button></div></div>', function (root) {
+    var q = function (i) { return root.querySelector(i); };
+    q('#r-no').onclick = function () { cerrarModal(); };
+    q('#r-ok').onclick = async function () {
+      q('#r-ok').disabled = true;
+      try { var r = await c.usuarios.resetClave(id); cargarUsuarios(); modalClaveTemp(u.nombre, id, r.clave, false); }
+      catch (e) { q('#r-ok').disabled = false; q('#r-err').textContent = e.code === 'dato' || e.code === 'permiso' ? e.message : 'No se pudo generar. Revisá la conexión.'; }
+    };
+  });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest ? e.target.closest('[data-cu],#chipUser .who') : null; if (!t) return;
+  if (t.classList.contains('who')) { modalCuenta(); return; }
+  var a = t.getAttribute('data-cu'), id = t.getAttribute('data-u');
+  if (a === 'nuevo') modalUsuarioNuevo();
+  if (a === 'editar') modalUsuarioEditar(id);
+  if (a === 'reset') modalUsuarioReset(id);
+});
 
 render();
 arrancar();

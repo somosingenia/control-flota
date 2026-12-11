@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   var API = window.FLOTA_API || '';
-  var S = { rol: null, clave: null, nombre: null, ver: null, vehiculos: [], historial: [], reglas: null, cargado: false, subs: { vehiculos: [], historial: [], config: [] }, timer: null, sesion: null };
+  var S = { rol: null, clave: null, usuario: null, nombre: null, nombres: {}, cambiar: false, ver: null, vehiculos: [], historial: [], reglas: null, cargado: false, subs: { vehiculos: [], historial: [], config: [] }, timer: null, sesion: null };
 
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  async function llamar(accion, datos, clave) {
+  async function llamar(accion, datos, clave, usuario) {
     if (!API || API.indexOf('PEGAR') === 0) { var e0 = new Error('Falta configurar la dirección de la hoja.'); e0.code = 'config'; throw e0; }
-    var body = {}; body.accion = accion; body.clave = clave || S.clave;
+    var body = {}; body.accion = accion; body.clave = clave || S.clave; body.usuario = usuario || S.usuario;
     for (var k in datos) body[k] = datos[k];
     var r;
     try { r = await fetch(API, { method: 'POST', body: JSON.stringify(body) }); } catch (x) { var e1 = new Error('Sin conexión'); e1.code = 'red'; throw e1; }
@@ -28,14 +28,18 @@
   async function poll(forzar) {
     try {
       var j = await llamar('leer', { ver: forzar ? null : S.ver });
-      S.rol = j.rol;
+      aplicarPerfil(j);
       if (!j.sinCambios || !S.cargado) {
         S.ver = j.ver; S.vehiculos = j.vehiculos || S.vehiculos; S.historial = j.historial || S.historial; S.reglas = j.reglas || null; S.cargado = true; emit();
       }
     } catch (e) {
-      if (e.code === 'clave') { cerrarSesion(); mostrarLogin('La clave ya no es válida. Pedísela de nuevo a quien administra la hoja.'); }
+      if (e.code === 'clave') { cerrarSesion(); S.sesion = null; mostrarLogin('Tu usuario o tu clave cambiaron. Entrá de nuevo.', function () { poll(true); }); }
       else if (!S.cargado) Object.keys(S.subs).forEach(function (c) { S.subs[c].forEach(function (s) { if (s.err) s.err({ code: e.code || 'red' }); }); });
     }
+  }
+  function aplicarPerfil(j) {
+    S.rol = j.rol; S.nombre = j.nombre || S.nombre; S.cambiar = !!j.cambiar;
+    if (j.nombres) S.nombres = j.nombres;
   }
   function arrancarPoll() {
     if (S.timer) return;
@@ -84,14 +88,30 @@
     }
   };
   var user = {
-    id: async function () { return S.nombre; },
+    id: async function () { return S.usuario; },
     me: async function () { return { name: S.nombre }; },
-    can: async function () { return S.rol === 'editor'; },
-    profiles: async function (ids) { var o = {}; ids.forEach(function (i) { o[i] = { name: i }; }); return o; }
+    can: async function (p) { if (p === 'users.admin') return S.rol === 'admin'; return S.rol === 'editor' || S.rol === 'admin'; },
+    profiles: async function (ids) { var o = {}; ids.forEach(function (i) { o[i] = { name: S.nombres[i] || i }; }); return o; }
+  };
+  /* Cuenta: cambiar la propia clave, salir y (solo administradores) manejar usuarios */
+  var cuenta = {
+    get usuario() { return S.usuario; }, get nombre() { return S.nombre; }, get rol() { return S.rol; },
+    cambiarClave: async function (actual, nueva) {
+      await llamar('miClave', { nueva: nueva }, actual);
+      S.clave = nueva; ls('flota-clave', nueva);
+    },
+    salir: function () { ls('flota-clave', null); try { sessionStorage.clear(); } catch (e) {} location.reload(); },
+    usuarios: {
+      listar: async function () { return (await llamar('usuarios', {})).usuarios; },
+      nuevo: async function (o) { return await llamar('usuarioNuevo', { objetivo: o.usuario, nombre: o.nombre, rol: o.rol, claveTemp: o.clave || undefined }); },
+      editar: async function (o) { var d = { objetivo: o.usuario }; if (o.nombre != null) d.nombre = o.nombre; if (o.rol != null) d.rol = o.rol; if (o.activo != null) d.activo = o.activo; await llamar('usuarioEditar', d); if (o.usuario === S.usuario && o.nombre != null) S.nombre = o.nombre; },
+      resetClave: async function (id) { return await llamar('usuarioClave', { objetivo: id }); }
+    }
   };
 
   /* ───── sesión (nombre + clave) ───── */
   function cerrarSesion() { S.clave = null; S.rol = null; S.cargado = false; S.ver = null; ls('flota-clave', null); }
+  function fallaTxt(x) { return x.code === 'clave' ? 'Usuario o clave incorrectos.' : x.code === 'bloqueo' ? x.message : x.code === 'config' ? x.message : 'No se pudo conectar. Revisá la conexión y probá de nuevo.'; }
   function mostrarLogin(msg, resolver) {
     var viejo = document.getElementById('flota-login'); if (viejo) viejo.remove();
     if (!document.getElementById('flota-login-css')) {
@@ -113,48 +133,81 @@
       document.head.appendChild(st);
     }
     var el = document.createElement('div'); el.id = 'flota-login';
-    el.innerHTML = '<form autocomplete="off">' +
-      '<div class="fl-t"><b>Control</b> de flota</div>' +
-      '<div class="fl-by">by <i><s>iNGEN</s><u>IA</u></i></div><p>Entrá con tu nombre y la clave que te dieron.</p>' +
-      '<label for="fl-n">Tu nombre</label>' +
-      '<div class="fl-h">Escribí el tuyo (por ejemplo, Gonza). Queda registrado en el historial para saber quién hizo cada cambio.</div>' +
-      '<input id="fl-n" type="text" autocomplete="name" value="' + esc(ls('flota-nombre') || '') + '">' +
-      '<label for="fl-c">Clave</label>' +
-      '<input id="fl-c" type="password" autocomplete="current-password">' +
-      '<div id="fl-e">' + esc(msg || '') + '</div>' +
-      '<button id="fl-b" type="submit">Entrar</button></form>';
+    var cab = '<div class="fl-t"><b>Control</b> de flota</div><div class="fl-by">by <i><s>iNGEN</s><u>IA</u></i></div>';
+    function paso1() {
+      el.innerHTML = '<form autocomplete="on">' + cab + '<p>Entrá con tu usuario y tu clave.</p>' +
+        '<label for="fl-n">Usuario</label>' +
+        '<div class="fl-h">El que te creó el administrador, por ejemplo: gonza.</div>' +
+        '<input id="fl-n" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ls('flota-usuario') || '') + '">' +
+        '<label for="fl-c">Clave</label>' +
+        '<input id="fl-c" type="password" name="password" autocomplete="current-password">' +
+        '<div id="fl-e">' + esc(msg || '') + '</div>' +
+        '<button id="fl-b" type="submit">Entrar</button>' +
+        '<div class="fl-h" style="margin:16px 6px 0">¿Te olvidaste la clave? Pedile a un administrador que te genere una nueva.</div></form>';
+      var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
+      (el.querySelector('#fl-n').value ? el.querySelector('#fl-c') : el.querySelector('#fl-n')).focus();
+      f.onsubmit = async function (ev) {
+        ev.preventDefault();
+        var u = el.querySelector('#fl-n').value.trim().toLowerCase(), c = el.querySelector('#fl-c').value.trim();
+        if (!u || !c) { e.textContent = 'Completá tu usuario y tu clave.'; return; }
+        b.disabled = true; b.textContent = 'Verificando…'; e.textContent = '';
+        try {
+          S.usuario = u; S.clave = c;
+          var j = await llamar('leer', { ver: null }, c, u);
+          S.usuario = j.usuario || u; ls('flota-usuario', S.usuario);
+          aplicarPerfil(j);
+          if (j.cambiar) paso2(); else terminar(j);
+        } catch (x) {
+          S.clave = null; b.disabled = false; b.textContent = 'Entrar'; e.textContent = fallaTxt(x);
+        }
+      };
+    }
+    function paso2() {
+      el.innerHTML = '<form autocomplete="off">' + cab + '<p>Hola, ' + esc(S.nombre || '') + '. Esta clave es temporal: elegí la tuya para seguir. Mínimo 6 caracteres.</p>' +
+        '<label for="fl-n1">Clave nueva</label><input id="fl-n1" type="password" autocomplete="new-password">' +
+        '<label for="fl-n2">Repetí la clave nueva</label><input id="fl-n2" type="password" autocomplete="new-password">' +
+        '<div id="fl-e"></div><button id="fl-b" type="submit">Guardar y entrar</button></form>';
+      var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
+      el.querySelector('#fl-n1').focus();
+      f.onsubmit = async function (ev) {
+        ev.preventDefault();
+        var n1 = el.querySelector('#fl-n1').value.trim(), n2 = el.querySelector('#fl-n2').value.trim();
+        if (n1.length < 6) { e.textContent = 'Tiene que tener al menos 6 caracteres.'; return; }
+        if (n1 !== n2) { e.textContent = 'Las dos claves no coinciden.'; return; }
+        if (n1 === S.clave) { e.textContent = 'Tiene que ser distinta de la temporal.'; return; }
+        b.disabled = true; b.textContent = 'Guardando…'; e.textContent = '';
+        try {
+          await llamar('miClave', { nueva: n1 }, S.clave, S.usuario);
+          S.clave = n1;
+          var j = await llamar('leer', { ver: null }, n1, S.usuario);
+          aplicarPerfil(j); terminar(j);
+        } catch (x) { b.disabled = false; b.textContent = 'Guardar y entrar'; e.textContent = x.code === 'dato' ? x.message : fallaTxt(x); }
+      };
+    }
+    function terminar(j) {
+      ls('flota-usuario', S.usuario); ls('flota-clave', S.clave);
+      S.ver = j.ver; S.vehiculos = j.vehiculos || []; S.historial = j.historial || []; S.reglas = j.reglas || null; S.cargado = true;
+      el.remove(); if (resolver) resolver(); arrancarPoll();
+    }
     document.body.appendChild(el);
-    var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
-    (el.querySelector('#fl-n').value ? el.querySelector('#fl-c') : el.querySelector('#fl-n')).focus();
-    f.onsubmit = async function (ev) {
-      ev.preventDefault();
-      var n = el.querySelector('#fl-n').value.trim(), c = el.querySelector('#fl-c').value.trim();
-      if (!n || !c) { e.textContent = 'Completá tu nombre y la clave.'; return; }
-      b.disabled = true; b.textContent = 'Verificando…'; e.textContent = '';
-      try {
-        S.clave = c; var j = await llamar('leer', { ver: null }, c);
-        S.nombre = n; S.rol = j.rol; ls('flota-nombre', n); ls('flota-clave', c);
-        S.ver = j.ver; S.vehiculos = j.vehiculos || []; S.historial = j.historial || []; S.reglas = j.reglas || null; S.cargado = true;
-        el.remove(); if (resolver) resolver(); arrancarPoll();
-      } catch (x) {
-        S.clave = null; b.disabled = false; b.textContent = 'Entrar';
-        e.textContent = x.code === 'clave' ? 'Esa clave no es correcta.' : x.code === 'config' ? x.message : 'No se pudo conectar. Revisá la conexión y probá de nuevo.';
-      }
-    };
+    paso1();
   }
   function sesion() {
     if (S.sesion) return S.sesion;
     S.sesion = new Promise(function (ok) {
-      var c = ls('flota-clave'), n = ls('flota-nombre');
-      function listo() { document.body ? mostrarLogin('', ok) : document.addEventListener('DOMContentLoaded', function () { mostrarLogin('', ok); }); }
-      if (c && n) {
-        S.clave = c; S.nombre = n;
-        llamar('leer', { ver: null }).then(function (j) { S.rol = j.rol; S.ver = j.ver; S.vehiculos = j.vehiculos || []; S.historial = j.historial || []; S.reglas = j.reglas || null; S.cargado = true; arrancarPoll(); ok(); })
-          .catch(function (e) { if (e.code === 'clave') { cerrarSesion(); listo(); } else { arrancarPoll(); ok(); } });
+      var c = ls('flota-clave'), u = ls('flota-usuario');
+      function listo(m) { document.body ? mostrarLogin(m || '', ok) : document.addEventListener('DOMContentLoaded', function () { mostrarLogin(m || '', ok); }); }
+      if (c && u) {
+        S.clave = c; S.usuario = u;
+        llamar('leer', { ver: null }).then(function (j) {
+          aplicarPerfil(j);
+          if (j.cambiar) { cerrarSesion(); listo(); return; }
+          S.ver = j.ver; S.vehiculos = j.vehiculos || []; S.historial = j.historial || []; S.reglas = j.reglas || null; S.cargado = true; arrancarPoll(); ok();
+        }).catch(function (e) { if (e.code === 'clave' || e.code === 'bloqueo') { cerrarSesion(); listo(e.code === 'bloqueo' ? e.message : ''); } else { arrancarPoll(); ok(); } });
       } else listo();
     });
     return S.sesion;
   }
 
-  window.claude = { use: async function (n) { if (n !== 'db' && n !== 'user') return null; await sesion(); return n === 'db' ? db : user; } };
+  window.claude = { cuenta: cuenta, use: async function (n) { if (n !== 'db' && n !== 'user') return null; await sesion(); return n === 'db' ? db : user; } };
 })();
