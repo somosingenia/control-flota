@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="4daa31d38b">
+<meta name="flota-build" content="f1222ec515">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -319,7 +319,9 @@ table.t { width: 100%; border-collapse: collapse; min-width: 880px; }
 /* ───────── Modal y aviso ───────── */
 .ov { position: fixed; inset: 0; z-index: 80; display: grid; place-items: end center; padding: 0; background: rgba(4,21,43,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .2s; }
 @media (min-width: 700px) { .ov { place-items: center; padding: 24px; } }
-.sheet { width: 100%; max-width: 520px; max-height: 92%; overflow: auto; background: var(--surface); color: var(--text); border-radius: 24px 24px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); animation: up .28s cubic-bezier(.2,.8,.2,1); }
+body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
+.ov { overscroll-behavior: contain; touch-action: none; } .sheet { touch-action: pan-y; }
+.sheet { width: 100%; max-width: 520px; max-height: 92%; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--surface); color: var(--text); border-radius: 24px 24px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); animation: up .28s cubic-bezier(.2,.8,.2,1); }
 @media (min-width: 700px) { .sheet { border-radius: 24px; padding: 26px; } }
 .sheet h2 { margin: 0 0 4px; font: 300 28px/1.1 var(--font-display); letter-spacing:-.035em; }
 .sheet .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
@@ -1678,16 +1680,51 @@ function moverPildora(animar) {
 
 /* ───────── modales ───────── */
 var cerrarModal = function () {};
+var lockY = 0;
+function bloquearFondo() { var b = document.body; if (b.classList.contains('modal-open')) return; lockY = window.scrollY || 0; b.style.top = (-lockY) + 'px'; b.classList.add('modal-open'); }
+function soltarFondo() { var b = document.body; if (!b.classList.contains('modal-open')) return; b.classList.remove('modal-open'); b.style.top = ''; window.scrollTo(0, lockY); }
 function abrirModal(html, onReady) {
   var root = document.getElementById('modalRoot');
   var prev = document.activeElement;
+  soltarFondo();
   root.innerHTML = '<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTit">' + html + '</div></div>';
   var ov = document.getElementById('ov');
-  cerrarModal = function () { root.innerHTML = ''; document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); };
+  var sheet = ov.querySelector('.sheet');
+  var vv = window.visualViewport;
+  bloquearFondo();
+  /* Con el teclado abierto, la hoja se acomoda al área que de verdad se ve (arriba del teclado) y el fondo no se mueve. */
+  function ajustar() { if (!vv) return; ov.style.bottom = 'auto'; ov.style.top = vv.offsetTop + 'px'; ov.style.height = vv.height + 'px'; }
+  function centrar(el) { if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } } }
+  function alEnfocar(e) { var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) { setTimeout(function () { ajustar(); centrar(t); }, 320); } }
+  if (vv) { vv.addEventListener('resize', ajustar); vv.addEventListener('scroll', ajustar); ajustar(); }
+  sheet.addEventListener('focusin', alEnfocar);
+  /* Tocar en cualquier parte vacía de la hoja baja el teclado. */
+  sheet.addEventListener('pointerdown', function (e) {
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !e.target.closest('input,textarea,select,label,button,a')) a.blur();
+  });
+  ov.addEventListener('touchmove', function (e) { if (!e.target.closest('.sheet')) e.preventDefault(); }, { passive: false });
+  /* Teclado: "Siguiente" pasa al campo que sigue y, en el último, confirma. */
+  var campos = [].slice.call(sheet.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=date]),select'));
+  var principal = sheet.querySelector('.btns .btn:not(.sec)');
+  campos.forEach(function (c, i) { if (c.tagName === 'INPUT') c.setAttribute('enterkeyhint', i < campos.length - 1 ? 'next' : (principal ? 'go' : 'done')); });
+  sheet.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !/^INPUT$/.test(e.target.tagName) || e.target.type === 'date') return;
+    var i = campos.indexOf(e.target); if (i < 0) return;
+    e.preventDefault();
+    if (i < campos.length - 1) campos[i + 1].focus();
+    else { e.target.blur(); if (principal && !principal.disabled) principal.click(); }
+  });
+  cerrarModal = function () {
+    root.innerHTML = ''; document.removeEventListener('keydown', onKey);
+    if (vv) { vv.removeEventListener('resize', ajustar); vv.removeEventListener('scroll', ajustar); }
+    soltarFondo();
+    if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) { prev.focus(); } }
+  };
   function onKey(e) { if (e.key === 'Escape') cerrarModal(); }
   document.addEventListener('keydown', onKey);
-  ov.addEventListener('mousedown', function (e) { if (e.target === ov) cerrarModal(); });
-  var first = root.querySelector('input,select'); if (first) first.focus();
+  ov.addEventListener('mousedown', function (e) { if (e.target === ov) { var a = document.activeElement; if (a && a.blur) a.blur(); cerrarModal(); } });
+  var first = root.querySelector('input,select'); if (first) first.focus({ preventScroll: true });
   if (onReady) onReady(root);
 }
 
