@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="76c318d742">
+<meta name="flota-build" content="d04432417b">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -941,6 +941,37 @@ a.btn { text-decoration: none; }
 @media (max-width: 430px) { .top .brand .sep, .top .brand .name { display: none !important; } }
 .cta-datos label.l { display: block; font: 600 11px/1 var(--font-body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 
+/* Mi cuenta: modal flotante y compacto */
+.ov.flot { place-items: center; padding: 16px; }
+.ov.flot .sheet { max-width: 400px; max-height: 100%; border-radius: 26px; padding: 16px 18px 18px; animation: ctaPop .26s cubic-bezier(.2,.9,.25,1.05); }
+@keyframes ctaPop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+.cta-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.cta-top h2 { margin: 0; font-size: 24px; }
+.cta-x { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); cursor: pointer; padding: 0; margin-right: -4px; }
+.cta-x:hover, .cta-x:focus-visible { color: var(--text); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); outline: none; }
+.cta-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; }
+.cta-head .cta-who { margin: 0; gap: 10px; }
+.cta-head .cta-who .av { width: 42px; height: 42px; font-size: 15px; }
+.cta-head .cta-who b { font-size: 16px; }
+.cta-head .cta-who span { font-size: 12.5px; }
+.cta-quick { display: grid; gap: 6px; justify-items: stretch; }
+.cta-quick .btn { min-height: 36px; padding: 6px 14px; font-size: 13px; white-space: normal; line-height: 1.15; text-align: center; }
+.ov.flot .cta-box { gap: 8px; }
+.ov.flot .cta-sep { margin: 2px 0; }
+.ov.flot .form { gap: 8px; }
+.ov.flot .form input[type="password"] { height: 46px; }
+.ov.flot .form label.l { margin-bottom: 4px; }
+.ov.flot .form .btns { margin-top: 4px; }
+.ov.flot .form .btns .btn { width: 100%; justify-content: center; }
+@media (max-width: 340px) { .cta-head { grid-template-columns: 1fr; } .cta-quick { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ov.flot .sheet { animation: none; } }
+.cta-head .cta-who span { overflow-wrap: normal; word-break: normal; }
+.cta-head { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
+.ov.flot .errtx:empty, .ov.flot .cta-ok:empty { display: none; }
+.ov.flot .form .btns { margin-top: 6px; }
+.ov.flot .form label.l { margin-bottom: 7px; }
+@media (max-width: 360px) { .cta-head { grid-template-columns: minmax(0, 1fr); } .cta-quick { grid-template-columns: 1fr 1fr; } }
+
 </style>
 <style id="sp-css">html.sp-on{overflow:hidden}
 #sp{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#04152b;color:#fff;font-family:Sora,Montserrat,system-ui,sans-serif;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;clip-path:inset(0 0 0 0)}
@@ -1685,11 +1716,11 @@ var cerrarModal = function () {};
 var lockY = 0;
 function bloquearFondo() { var b = document.body; if (b.classList.contains('modal-open')) return; lockY = window.scrollY || 0; b.style.top = (-lockY) + 'px'; b.classList.add('modal-open'); }
 function soltarFondo() { var b = document.body; if (!b.classList.contains('modal-open')) return; b.classList.remove('modal-open'); b.style.top = ''; window.scrollTo(0, lockY); }
-function abrirModal(html, onReady) {
+function abrirModal(html, onReady, opts) {
   var root = document.getElementById('modalRoot');
   var prev = document.activeElement;
   soltarFondo();
-  root.innerHTML = '<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTit">' + html + '</div></div>';
+  root.innerHTML = '<div class="ov' + (opts && opts.flotante ? ' flot' : '') + '" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTit">' + html + '</div></div>';
   var ov = document.getElementById('ov');
   var sheet = ov.querySelector('.sheet');
   var vv = window.visualViewport;
@@ -2562,17 +2593,15 @@ function idLimpio(t) { return String(t || '').trim().toLowerCase().normalize('NF
 /* ───── Mi cuenta ───── */
 function modalCuenta() {
   var c = cuentaApi(); if (!c) return;
-  abrirModal('<h2 id="mTit">Mi cuenta</h2><div class="cta-box">' +
-    '<div class="cta-who"><span class="av">' + esc(iniciales(c.nombre)) + '</span><div style="min-width:0"><b>' + esc(c.nombre) + '</b><span>' + esc(ROL_TXT[c.rol] || c.rol) + '</span></div></div>' +
+  abrirModal('<div class="cta-top"><h2 id="mTit">Mi cuenta</h2><button class="cta-x" type="button" id="c-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cta-box">' +
+    '<div class="cta-head"><div class="cta-who"><span class="av">' + esc(iniciales(c.nombre)) + '</span><div style="min-width:0"><b>' + esc(c.nombre) + '</b><span>' + esc(ROL_TXT[c.rol] || c.rol) + '</span></div></div>' +
+    '<div class="cta-quick">' + (esAdmin() ? '<button class="btn sec sm" type="button" id="c-usr">Administrar usuarios</button>' : '') + '<button class="btn sec sm" type="button" id="c-out">Cerrar sesión</button></div></div>' +
     '<div class="cta-sep"></div><div class="form"><div class="sub-h">Cambiar mi clave</div>' +
     '<div><label class="l" for="c-act">Clave actual</label><input id="c-act" type="password" autocomplete="current-password"></div>' +
     '<div><label class="l" for="c-n1">Clave nueva (mínimo 6)</label><input id="c-n1" type="password" autocomplete="new-password"></div>' +
     '<div><label class="l" for="c-n2">Repetí la clave nueva</label><input id="c-n2" type="password" autocomplete="new-password"></div>' +
     '<div class="errtx" id="c-err"></div><div class="cta-ok" id="c-ok"></div>' +
-    '<div class="btns"><button class="btn" type="button" id="c-go">Cambiar clave</button></div></div>' +
-    '<div class="cta-sep"></div><div class="btns" style="justify-content:flex-start">' +
-    (esAdmin() ? '<button class="btn sec" type="button" id="c-usr">Administrar usuarios</button>' : '') +
-    '<button class="btn sec" type="button" id="c-out">Cerrar sesión</button><button class="btn sec" type="button" id="c-x">Cerrar</button></div></div>', function (root) {
+    '<div class="btns"><button class="btn" type="button" id="c-go">Cambiar clave</button></div></div></div>', function (root) {
     var q = function (i) { return root.querySelector(i); };
     q('#c-x').onclick = function () { cerrarModal(); };
     q('#c-out').onclick = function () { c.salir(); };
@@ -2589,7 +2618,7 @@ function modalCuenta() {
       catch (e) { err.textContent = e.code === 'clave' ? 'La clave actual no es correcta.' : (e.code === 'bloqueo' || e.code === 'dato') ? e.message : 'No se pudo cambiar. Revisá la conexión.'; }
       b.disabled = false;
     };
-  });
+  }, { flotante: true });
 }
 
 /* ───── Usuarios (solo administradores) ───── */
