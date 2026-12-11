@@ -2505,7 +2505,7 @@ function idLimpio(t) { return String(t || '').trim().toLowerCase().normalize('NF
 function modalCuenta() {
   var c = cuentaApi(); if (!c) return;
   abrirModal('<h2 id="mTit">Mi cuenta</h2><div class="cta-box">' +
-    '<div class="cta-who"><span class="av">' + esc(iniciales(c.nombre)) + '</span><div style="min-width:0"><b>' + esc(c.nombre) + '</b><span>usuario: ' + esc(c.usuario) + ' · ' + esc(ROL_TXT[c.rol] || c.rol) + '</span></div></div>' +
+    '<div class="cta-who"><span class="av">' + esc(iniciales(c.nombre)) + '</span><div style="min-width:0"><b>' + esc(c.nombre) + '</b><span>' + esc(ROL_TXT[c.rol] || c.rol) + '</span></div></div>' +
     '<div class="cta-sep"></div><div class="form"><div class="sub-h">Cambiar mi clave</div>' +
     '<div><label class="l" for="c-act">Clave actual</label><input id="c-act" type="password" autocomplete="current-password"></div>' +
     '<div><label class="l" for="c-n1">Clave nueva (mínimo 6)</label><input id="c-n1" type="password" autocomplete="new-password"></div>' +
@@ -2551,7 +2551,7 @@ function vUsuarios() {
   else lista = CU.lista.map(function (u) {
     var yo = u.usuario === c.usuario;
     return '<div class="usr' + (u.activo ? '' : ' off') + '"><span class="av">' + esc(iniciales(u.nombre)) + '</span>' +
-      '<div class="nm">' + esc(u.nombre) + (yo ? ' (vos)' : '') + '<small>usuario: ' + esc(u.usuario) + '</small></div>' +
+      '<div class="nm">' + esc(u.nombre) + (yo ? ' (vos)' : '') + '</div>' +
       '<div class="tags"><span class="tg r-' + esc(u.rol) + '">' + esc(ROL_TXT[u.rol] || u.rol) + '</span>' +
       (u.activo ? '' : '<span class="tg baja">Desactivado</span>') + (u.cambiar && u.activo ? '<span class="tg aviso">Todavía no eligió su clave</span>' : '') + '</div>' +
       '<div class="ac"><button class="btn sec sm" type="button" data-cu="editar" data-u="' + esc(u.usuario) + '">Editar</button>' +
@@ -2567,9 +2567,9 @@ function selRol(sel) { return ['admin', 'editor', 'lector'].map(function (r) { r
 
 function modalClaveTemp(nombre, usuario, clave, nuevo) {
   var link = location.origin + location.pathname;
-  var msg = 'Hola ' + String(nombre).split(/\s+/)[0] + ', te dejo el acceso a Control de flota:\n' + link + '\nUsuario: ' + usuario + '\nClave temporal: ' + clave + '\nAl entrar te va a pedir que elijas tu propia clave.';
+  var msg = 'Hola ' + String(nombre).split(/\s+/)[0] + ', te dejo el acceso a Control de flota:\n' + link + '\nElegí tu nombre (' + nombre + ') en la lista de usuarios.\nClave temporal: ' + clave + '\nAl entrar te va a pedir que elijas tu propia clave.';
   abrirModal('<h2 id="mTit">' + (nuevo ? 'Usuario creado' : 'Clave nueva lista') + '</h2><p class="sub">Pasale estos datos a ' + esc(nombre) + '.</p><div class="cta-box">' +
-    '<div class="cta-datos"><div class="f"><label class="l">Usuario</label><div class="cta-clave">' + esc(usuario) + '</div></div><div class="f"><label class="l">Clave temporal</label><div class="cta-clave">' + esc(clave) + '</div></div></div>' +
+    '<div class="cta-datos"><div class="f"><label class="l">Usuario (se elige de la lista)</label><div class="cta-clave">' + esc(nombre) + '</div></div><div class="f"><label class="l">Clave temporal</label><div class="cta-clave">' + esc(clave) + '</div></div></div>' +
     '<div class="cta-aviso"><b>Esta clave se muestra una sola vez.</b> Después no se puede volver a ver: si se pierde, se genera otra. Al entrar, ' + esc(nombre) + ' va a tener que elegir la suya.</div>' +
     '<div class="cta-ok" id="t-ok"></div><div class="btns"><button class="btn sec" type="button" id="t-cp">Copiar mensaje</button><a class="btn" id="t-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">Mandar por WhatsApp</a><button class="btn sec" type="button" id="t-x">Listo</button></div></div>', function (root) {
     root.querySelector('#t-x').onclick = function () { cerrarModal(); };
@@ -2604,7 +2604,7 @@ function modalUsuarioNuevo() {
 function modalUsuarioEditar(id) {
   var c = cuentaApi(), u = (CU.lista || []).filter(function (x) { return x.usuario === id; })[0]; if (!u) return;
   var yo = id === c.usuario;
-  abrirModal('<h2 id="mTit">Editar a ' + esc(u.nombre) + '</h2><p class="sub">Usuario: ' + esc(u.usuario) + '</p><div class="form">' +
+  abrirModal('<h2 id="mTit">Editar a ' + esc(u.nombre) + '</h2><div class="form">' +
     '<div><label class="l" for="e-nom">Nombre</label><input id="e-nom" type="text" autocomplete="off" value="' + esc(u.nombre) + '"></div>' +
     '<div><label class="l" for="e-rol">Qué puede hacer</label><select id="e-rol">' + selRol(u.rol) + '</select></div>' +
     '<label class="chk"><input type="checkbox" id="e-act"' + (u.activo ? ' checked' : '') + (yo ? ' disabled' : '') + '>Puede entrar a la app</label>' +

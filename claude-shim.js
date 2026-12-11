@@ -124,6 +124,7 @@
         '#flota-login p{margin:0 0 20px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.45}' +
         '#flota-login label{display:block;font:600 11px/1 Sora,Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:0 0 8px 6px}' +
         '#flota-login .fl-h{margin:-2px 0 8px 6px;font-size:12px;line-height:1.4;color:rgba(255,255,255,.55)}#flota-login input{width:100%;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;transition:border-color .2s,background .2s,box-shadow .2s}' +
+        '#flota-login select{width:100%;height:54px;padding:0 44px 0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2\' stroke-linecap=\'round\'/%3E%3C/svg%3E") no-repeat right 20px center;color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;-webkit-appearance:none;appearance:none}#flota-login select option{color:#04152b;background:#fff}#flota-login select:focus{border-color:rgba(255,255,255,.7);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
         '#flota-login input:focus{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
         '#flota-login #fl-e{min-height:20px;margin:-2px 0 10px 6px;color:#ff8a92;font-size:13px;font-weight:600}' +
         '#flota-login button{width:100%;min-height:54px;border:0;border-radius:999px;background:#fff;color:#04152b;font:600 15px Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);transition:transform .15s,opacity .2s}#flota-login button:active{transform:scale(.98)}#flota-login button:disabled{opacity:.6}' +
@@ -137,15 +138,23 @@
     function paso1() {
       el.innerHTML = '<form autocomplete="on">' + cab + '<p>Entrá con tu usuario y tu clave.</p>' +
         '<label for="fl-n">Usuario</label>' +
-        '<div class="fl-h">El que te creó el administrador, por ejemplo: gonza.</div>' +
-        '<input id="fl-n" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ls('flota-usuario') || '') + '">' +
+        '<div id="fl-uw"><select id="fl-n" disabled><option>Cargando…</option></select></div>' +
         '<label for="fl-c">Clave</label>' +
         '<input id="fl-c" type="password" name="password" autocomplete="current-password">' +
         '<div id="fl-e">' + esc(msg || '') + '</div>' +
         '<button id="fl-b" type="submit">Entrar</button>' +
         '<div class="fl-h" style="margin:16px 6px 0">¿Te olvidaste la clave? Pedile a un administrador que te genere una nueva.</div></form>';
       var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
-      (el.querySelector('#fl-n').value ? el.querySelector('#fl-c') : el.querySelector('#fl-n')).focus();
+      var ultimo = ls('flota-usuario') || '';
+      function comoTexto() {
+        el.querySelector('#fl-uw').innerHTML = '<div class="fl-h">No se pudo traer la lista. Escribí tu usuario (por ejemplo: gonza).</div><input id="fl-n" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ultimo) + '">';
+      }
+      llamar('quienes', {}, 'x', 'x').then(function (j) {
+        var l = j.usuarios || []; if (!l.length) { comoTexto(); return; }
+        var o = '<option value="">Elegí tu usuario…</option>' + l.map(function (x) { return '<option value="' + esc(x.usuario) + '"' + (x.usuario === ultimo ? ' selected' : '') + '>' + esc(x.nombre) + '</option>'; }).join('');
+        el.querySelector('#fl-uw').innerHTML = '<select id="fl-n" name="username" autocomplete="username">' + o + '</select>';
+        (el.querySelector('#fl-n').value ? el.querySelector('#fl-c') : el.querySelector('#fl-n')).focus();
+      }).catch(comoTexto);
       f.onsubmit = async function (ev) {
         ev.preventDefault();
         var u = el.querySelector('#fl-n').value.trim().toLowerCase(), c = el.querySelector('#fl-c').value.trim();
