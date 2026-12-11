@@ -125,39 +125,60 @@
         '#flota-login label{display:block;font:600 11px/1 Sora,Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:0 0 8px 6px}' +
         '#flota-login .fl-h{margin:-2px 0 8px 6px;font-size:12px;line-height:1.4;color:rgba(255,255,255,.55)}#flota-login input{width:100%;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;transition:border-color .2s,background .2s,box-shadow .2s}' +
         '#flota-login select{width:100%;height:54px;padding:0 44px 0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2\' stroke-linecap=\'round\'/%3E%3C/svg%3E") no-repeat right 20px center;color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;-webkit-appearance:none;appearance:none}#flota-login select option{color:#04152b;background:#fff}#flota-login select:focus{border-color:rgba(255,255,255,.7);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
+        '#flota-login .fl-box{width:100%;max-width:420px;box-sizing:border-box;padding:30px 26px 26px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);animation:flIn .8s cubic-bezier(.2,.8,.2,1) .25s both}html.sp-on #flota-login .fl-box{animation-play-state:paused}' +
+        '#flota-login .fl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:0 0 6px}' +
+        '#flota-login .fl-c{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:128px;justify-content:center;padding:18px 12px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:600 15px/1.25 Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:none;width:auto;min-width:0;transition:transform .15s,background .2s,border-color .2s}' +
+        '#flota-login .fl-c:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}#flota-login .fl-c:active{transform:scale(.97)}' +
+        '#flota-login .fl-c.sk{pointer-events:none;opacity:.5;animation:flPulso 1.2s ease-in-out infinite}@keyframes flPulso{50%{opacity:.25}}' +
+        '#flota-login .fl-av{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font:700 19px Sora,Montserrat,sans-serif;color:#fff}' +
+        '#flota-login .fl-nm{min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:center}' +
+        '#flota-login .fl-yo{display:flex;align-items:center;gap:14px;margin:0 0 20px;padding:12px 14px;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);min-width:0}#flota-login .fl-yo .fl-av{width:48px;height:48px;font-size:16px}#flota-login .fl-yo .fl-nm{text-align:left;font:600 17px/1.2 Sora,Montserrat,sans-serif}' +
+        '#flota-login .fl-atras{margin-top:12px;min-height:44px;background:transparent;color:rgba(255,255,255,.75);box-shadow:none;border:1px solid rgba(255,255,255,.22);font-weight:500}' +
         '#flota-login input:focus{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
         '#flota-login #fl-e{min-height:20px;margin:-2px 0 10px 6px;color:#ff8a92;font-size:13px;font-weight:600}' +
         '#flota-login button{width:100%;min-height:54px;border:0;border-radius:999px;background:#fff;color:#04152b;font:600 15px Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);transition:transform .15s,opacity .2s}#flota-login button:active{transform:scale(.98)}#flota-login button:disabled{opacity:.6}' +
         '@keyframes flIn{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}' +
         '#flota-login form{animation:flIn .8s cubic-bezier(.2,.8,.2,1) .25s both}html.sp-on #flota-login form{animation-play-state:paused}' +
-        '@media (prefers-reduced-motion:reduce){#flota-login form{animation:none}}';
+        '@media (prefers-reduced-motion:reduce){#flota-login form,#flota-login .fl-box{animation:none}}';
       document.head.appendChild(st);
     }
     var el = document.createElement('div'); el.id = 'flota-login';
     var cab = '<div class="fl-t"><b>Control</b> de flota</div><div class="fl-by">by <i><s>iNGEN</s><u>IA</u></i></div>';
+    function ini(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase(); }
     function paso1() {
-      el.innerHTML = '<form autocomplete="on">' + cab + '<p>Entrá con tu usuario y tu clave.</p>' +
-        '<label for="fl-n">Usuario</label>' +
-        '<div id="fl-uw"><select id="fl-n" disabled><option>Cargando…</option></select></div>' +
-        '<label for="fl-c">Clave</label>' +
-        '<input id="fl-c" type="password" name="password" autocomplete="current-password">' +
-        '<div id="fl-e">' + esc(msg || '') + '</div>' +
-        '<button id="fl-b" type="submit">Entrar</button>' +
-        '<div class="fl-h" style="margin:16px 6px 0">¿Te olvidaste la clave? Pedile a un administrador que te genere una nueva.</div></form>';
-      var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
+      el.innerHTML = '<div class="fl-box">' + cab + '<p>¿Quién entra?</p><div id="fl-cards" class="fl-cards"><div class="fl-c sk"></div><div class="fl-c sk"></div></div><div id="fl-e">' + esc(msg || '') + '</div></div>';
       var ultimo = ls('flota-usuario') || '';
-      function comoTexto() {
-        el.querySelector('#fl-uw').innerHTML = '<div class="fl-h">No se pudo traer la lista. Escribí tu usuario (por ejemplo: gonza).</div><input id="fl-n" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ultimo) + '">';
-      }
       llamar('quienes', {}, 'x', 'x').then(function (j) {
-        var l = j.usuarios || []; if (!l.length) { comoTexto(); return; }
-        var o = '<option value="">Elegí tu usuario…</option>' + l.map(function (x) { return '<option value="' + esc(x.usuario) + '"' + (x.usuario === ultimo ? ' selected' : '') + '>' + esc(x.nombre) + '</option>'; }).join('');
-        el.querySelector('#fl-uw').innerHTML = '<select id="fl-n" name="username" autocomplete="username">' + o + '</select>';
-        (el.querySelector('#fl-n').value ? el.querySelector('#fl-c') : el.querySelector('#fl-n')).focus();
-      }).catch(comoTexto);
+        var l = (j.usuarios || []).slice(); if (!l.length) { textoManual(); return; }
+        l.sort(function (x, y) { return (y.usuario === ultimo) - (x.usuario === ultimo) || (x.nombre < y.nombre ? -1 : 1); });
+        el.querySelector('#fl-cards').innerHTML = l.map(function (x) {
+          return '<button type="button" class="fl-c" data-u="' + esc(x.usuario) + '" data-n="' + esc(x.nombre) + '"><span class="fl-av">' + esc(ini(x.nombre)) + '</span><span class="fl-nm">' + esc(x.nombre) + '</span></button>';
+        }).join('');
+        Array.prototype.forEach.call(el.querySelectorAll('.fl-c[data-u]'), function (c) { c.onclick = function () { claveDe(c.getAttribute('data-u'), c.getAttribute('data-n')); }; });
+      }).catch(textoManual);
+    }
+    function claveDe(u, nombre) {
+      el.innerHTML = '<form class="fl-box" autocomplete="on">' + cab + '<div class="fl-yo"><span class="fl-av">' + esc(ini(nombre)) + '</span><span class="fl-nm">' + esc(nombre) + '</span></div>' +
+        '<input type="text" name="username" autocomplete="username" value="' + esc(u) + '" hidden>' +
+        '<label for="fl-c">Clave</label><input id="fl-c" type="password" name="password" autocomplete="current-password">' +
+        '<div id="fl-e"></div><button id="fl-b" type="submit">Entrar</button>' +
+        '<button type="button" class="fl-atras" id="fl-at">No soy ' + esc(String(nombre).split(/\s+/)[0]) + '</button>' +
+        '<div class="fl-h" style="margin:14px 6px 0">¿Te olvidaste la clave? Pedile a un administrador que te genere una nueva.</div></form>';
+      enviar(u); el.querySelector('#fl-at').onclick = function () { msg = ''; paso1(); };
+      el.querySelector('#fl-c').focus();
+    }
+    function textoManual() {
+      el.innerHTML = '<form class="fl-box" autocomplete="on">' + cab + '<p>Entrá con tu usuario y tu clave.</p>' +
+        '<label for="fl-n">Usuario</label><input id="fl-n" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ls('flota-usuario') || '') + '">' +
+        '<label for="fl-c">Clave</label><input id="fl-c" type="password" name="password" autocomplete="current-password">' +
+        '<div id="fl-e">' + esc(msg || '') + '</div><button id="fl-b" type="submit">Entrar</button></form>';
+      enviar(null);
+    }
+    function enviar(fijo) {
+      var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
       f.onsubmit = async function (ev) {
         ev.preventDefault();
-        var u = el.querySelector('#fl-n').value.trim().toLowerCase(), c = el.querySelector('#fl-c').value.trim();
+        var u = fijo || el.querySelector('#fl-n').value.trim().toLowerCase(), c = el.querySelector('#fl-c').value.trim();
         if (!u || !c) { e.textContent = 'Completá tu usuario y tu clave.'; return; }
         b.disabled = true; b.textContent = 'Verificando…'; e.textContent = '';
         try {
