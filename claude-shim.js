@@ -149,13 +149,13 @@
       el.innerHTML = '<div class="fl-box">' + cab + '<p>¿Quién entra?</p><div id="fl-cards" class="fl-cards"><div class="fl-c sk"></div><div class="fl-c sk"></div></div><div id="fl-e">' + esc(msg || '') + '</div></div>';
       var ultimo = ls('flota-usuario') || '';
       llamar('quienes', {}, 'x', 'x').then(function (j) {
-        var l = (j.usuarios || []).slice(); if (!l.length) { textoManual(); return; }
+        var l = (j.usuarios || []).slice(); if (!l.length) { msg = 'La lista de usuarios llegó vacía.'; textoManual(); return; }
         l.sort(function (x, y) { return (y.usuario === ultimo) - (x.usuario === ultimo) || (x.nombre < y.nombre ? -1 : 1); });
         el.querySelector('#fl-cards').innerHTML = l.map(function (x) {
           return '<button type="button" class="fl-c" data-u="' + esc(x.usuario) + '" data-n="' + esc(x.nombre) + '"><span class="fl-av">' + esc(ini(x.nombre)) + '</span><span class="fl-nm">' + esc(x.nombre) + '</span></button>';
         }).join('');
         Array.prototype.forEach.call(el.querySelectorAll('.fl-c[data-u]'), function (c) { c.onclick = function () { claveDe(c.getAttribute('data-u'), c.getAttribute('data-n')); }; });
-      }).catch(textoManual);
+      }).catch(function (e) { msg = 'No pude traer la lista de usuarios: ' + ((e && e.message) || 'error') + (e && e.code ? ' [' + e.code + ']' : ''); textoManual(); });
     }
     function claveDe(u, nombre) {
       el.innerHTML = '<form class="fl-box" autocomplete="on">' + cab + '<div class="fl-yo"><span class="fl-av">' + esc(ini(nombre)) + '</span><span class="fl-nm">' + esc(nombre) + '</span></div>' +
