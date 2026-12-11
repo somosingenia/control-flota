@@ -33,7 +33,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="7e8e5a28b1">
+<meta name="flota-build" content="1e0cee1348">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -829,7 +829,8 @@ html.touring .rise { opacity: 1 !important; transform: none !important; }
 /* botón de ayuda en el encabezado */
 #helpBtn { position: relative; }
 #helpBtn[aria-current="page"] { background: #fff; color: #04152b; }
-#helpBtn.nuevo::after { content: ""; position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; border-radius: 50%; background: #ff4650; border: 2px solid var(--surface); animation: helpPulse 1.8s ease-out infinite; }
+#helpBtn.nuevo { overflow: visible; }
+#helpBtn.nuevo::after { content: ""; position: absolute; top: 14.645%; left: 85.355%; transform: translate(-50%, -50%); width: 11px; height: 11px; border-radius: 50%; background: #ff4650; border: 2px solid var(--surface); animation: helpPulse 1.8s ease-out infinite; }
 @keyframes helpPulse { 0% { box-shadow: 0 0 0 0 rgba(255,70,80,.6); } 100% { box-shadow: 0 0 0 10px rgba(255,70,80,0); } }
 @media (max-width: 340px) { #helpBtn { display: grid !important; } }
 
