@@ -33,7 +33,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="1fb9f4d830">
+<meta name="flota-build" content="58191dcbb2">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -1024,6 +1024,8 @@ a.btn { text-decoration: none; }
 .cta-who .cta-fl button:first-child { text-decoration: underline; text-underline-offset: 2px; }
 .cta-who .cta-fl { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 4px; }
 .cta-who .cta-fl button { padding: 3px 0; }
+.cta-by { margin-top: 14px; text-align: center; font: 500 11.5px/1.3 var(--font-body); color: var(--muted); letter-spacing: .02em; }
+.cta-by .ing { color: var(--text); }
 
 </style>
 <style id="sp-css">html.sp-on{overflow:hidden}
@@ -2768,7 +2770,8 @@ function modalCuenta() {
     '<div><label class="l" for="c-n1">Clave nueva (mínimo 6)</label><input id="c-n1" type="password" autocomplete="new-password"></div>' +
     '<div><label class="l" for="c-n2">Repetí la clave nueva</label><input id="c-n2" type="password" autocomplete="new-password"></div>' +
     '<div class="errtx" id="c-err"></div><div class="cta-ok" id="c-ok"></div>' +
-    '<div class="btns"><button class="btn" type="button" id="c-go">Cambiar clave</button></div></div></div>', function (root) {
+    '<div class="btns"><button class="btn" type="button" id="c-go">Cambiar clave</button></div></div>' +
+    '<div class="cta-by">Control de flota · by <span class="ing"><i>iNGEN</i><b>IA</b></span></div></div>', function (root) {
     var q = function (i) { return root.querySelector(i); };
     q('#c-x').onclick = function () { cerrarModal(); };
     var guardarFoto = async function (dataUrl) {
