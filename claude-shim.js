@@ -198,7 +198,7 @@
     }
     function salida() { host.classList.add('fl-out'); setTimeout(function () { host.remove(); }, 650); }
     function paso1() {
-      el.innerHTML = '<div class="fl-wrap">' + hero() + '<div class="fl-main"><h2>Elegí tu usuario</h2><p class="fl-lead">Tocá tu nombre y después poné tu clave.</p><div id="fl-cards" class="fl-cards"><div class="fl-c sk"></div></div><div id="fl-e" style="text-align:center">' + esc(msg || '') + '</div><button type="button" class="fl-link" id="fl-man">Escribir mi usuario a mano</button></div></div>' + FOOT;
+      el.innerHTML = '<div class="fl-wrap">' + hero() + '<div class="fl-main"><h2>Elegí tu usuario</h2><p class="fl-lead">Tocá tu nombre y después poné tu clave.</p><div id="fl-cards" class="fl-cards"><div class="fl-c sk"></div></div><div id="fl-e0" style="text-align:center;color:#ff8a92;font-size:13px;font-weight:600">' + esc(msg || '') + '</div><button type="button" class="fl-link" id="fl-man">Escribir mi usuario a mano</button></div></div>' + FOOT;
       el.querySelector('#fl-man').onclick = function () { msg = ''; textoManual(); };
       var ultimo = ls('flota-usuario') || '';
       llamar('quienes', {}, 'x', 'x').then(function (j) {
