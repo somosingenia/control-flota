@@ -117,61 +117,75 @@
     if (!document.getElementById('flota-login-css')) {
       var st = document.createElement('style'); st.id = 'flota-login-css';
       st.textContent =
-        '#flota-login{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;overflow:auto;font-family:Sora,Montserrat,system-ui,sans-serif;color:#fff;background:radial-gradient(900px 600px at 15% 0%,#1560b8 0%,rgba(21,96,184,0) 60%),radial-gradient(700px 500px at 100% 100%,rgba(230,57,70,.28),rgba(230,57,70,0) 60%),#04152b}' +
-        '#flota-login form{width:100%;max-width:400px;box-sizing:border-box;padding:30px 26px 26px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}' +
-        '#flota-login .fl-t{font-weight:300;font-size:clamp(28px,8vw,36px);letter-spacing:-.04em;line-height:1.05;margin-bottom:6px}#flota-login .fl-t b{font-weight:700}' +
-        '#flota-login .fl-by{font-size:12px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.6);margin:0 0 18px}#flota-login .fl-by i{font-style:normal;color:#fff;letter-spacing:0}#flota-login .fl-by i s{text-decoration:none;font-weight:300}#flota-login .fl-by i u{text-decoration:none;font-weight:700}' +
-        '#flota-login p{margin:0 0 20px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.45}' +
+        '#flota-login{position:fixed;inset:0;z-index:200;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Sora,Montserrat,system-ui,sans-serif;color:#fff;background:radial-gradient(900px 560px at 12% -4%,#1560b8 0%,rgba(21,96,184,0) 62%),radial-gradient(700px 480px at 108% 104%,rgba(230,57,70,.30),rgba(230,57,70,0) 62%),#04152b}' +
+        '#flota-login *{box-sizing:border-box}' +
+        '#flota-login .fl-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 44px) 20px 24px}' +
+        '#flota-login .fl-top{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:440px}' +
+        '#flota-login .fl-ico{width:84px;height:84px;border-radius:24px;box-shadow:0 18px 40px -14px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14),0 0 60px -10px rgba(21,96,184,.9);display:block}' +
+        '#flota-login .fl-t{margin-top:18px;font-weight:300;font-size:clamp(30px,9vw,40px);letter-spacing:-.04em;line-height:1.05}#flota-login .fl-t b{font-weight:700}' +
+        '#flota-login .fl-by{margin-top:6px;font-size:12px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.6)}#flota-login .fl-by i{font-style:normal;color:#fff;letter-spacing:0}#flota-login .fl-by i s{text-decoration:none;font-weight:300}#flota-login .fl-by i u{text-decoration:none;font-weight:700}' +
+        '#flota-login .fl-ruta{position:relative;width:100%;max-width:440px;height:22px;margin:22px 0 6px;overflow:hidden}' +
+        '#flota-login .fl-ruta:before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 18px,transparent 18px 36px);background-size:36px 3px;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);animation:flRuta 1.1s linear infinite}' +
+        '@keyframes flRuta{to{background-position:-36px 0}}' +
+        '#flota-login .fl-ruta i{position:absolute;top:50%;left:0;width:34px;height:3px;margin-top:-1.5px;border-radius:3px;background:linear-gradient(90deg,rgba(230,57,70,0),#e63946);animation:flFaro 3.2s cubic-bezier(.5,0,.5,1) infinite}' +
+        '@keyframes flFaro{from{transform:translateX(-40px)}to{transform:translateX(480px)}}@media (prefers-reduced-motion:reduce){#flota-login .fl-ruta i,#flota-login .fl-ruta:before,#flota-login .fl-main{animation:none}}' +
+        '#flota-login .fl-main{width:100%;max-width:440px;animation:flIn .6s cubic-bezier(.2,.8,.2,1) both}@keyframes flIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}' +
+        '#flota-login h2{margin:0 0 4px;font-weight:600;font-size:20px;letter-spacing:-.01em}' +
+        '#flota-login .fl-lead{margin:0 0 16px;color:rgba(255,255,255,.62);font-size:14px;line-height:1.45}' +
+        '#flota-login .fl-cards{display:flex;flex-direction:column;gap:12px}' +
+        '#flota-login .fl-c{width:100%;display:flex;align-items:center;gap:16px;min-height:76px;padding:12px 18px 12px 12px;border-radius:26px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#fff;font:600 18px/1.2 Sora,Montserrat,sans-serif;text-align:left;cursor:pointer;box-shadow:0 16px 36px -22px rgba(0,0,0,.8);transition:transform .15s,background .2s,border-color .2s}' +
+        '#flota-login .fl-c:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.34)}#flota-login .fl-c:active{transform:scale(.98)}' +
+        '#flota-login .fl-c.sk{height:76px;pointer-events:none;opacity:.5;animation:flPulso 1.2s ease-in-out infinite}@keyframes flPulso{50%{opacity:.25}}' +
+        '#flota-login .fl-av{flex:none;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#1560b8,#0b3a7a);color:#fff;font:700 20px Sora,Montserrat,sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}' +
+        '#flota-login .fl-nm{flex:1;min-width:0;overflow-wrap:break-word}' +
+        '#flota-login .fl-go{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff}#flota-login .fl-go svg{width:16px;height:16px}' +
+        '#flota-login .fl-link{display:block;width:100%;margin:14px 0 0;padding:12px;background:none;border:0;color:rgba(255,255,255,.7);font:500 14px Sora,Montserrat,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:center}' +
+        '#flota-login .fl-card{padding:22px 20px 20px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}' +
+        '#flota-login .fl-yo{display:flex;align-items:center;gap:14px;margin:0 0 18px;min-width:0}#flota-login .fl-yo .fl-nm{font:600 20px/1.2 Sora,Montserrat,sans-serif}' +
+        '#flota-login .fl-card p{margin:0 0 18px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.45}' +
         '#flota-login label{display:block;font:600 11px/1 Sora,Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:0 0 8px 6px}' +
-        '#flota-login .fl-h{margin:-2px 0 8px 6px;font-size:12px;line-height:1.4;color:rgba(255,255,255,.55)}#flota-login input{width:100%;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;transition:border-color .2s,background .2s,box-shadow .2s}' +
-        '#flota-login select{width:100%;height:54px;padding:0 44px 0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2\' stroke-linecap=\'round\'/%3E%3C/svg%3E") no-repeat right 20px center;color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;box-sizing:border-box;outline:0;-webkit-appearance:none;appearance:none}#flota-login select option{color:#04152b;background:#fff}#flota-login select:focus{border-color:rgba(255,255,255,.7);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
-        '#flota-login .fl-box{width:100%;max-width:420px;box-sizing:border-box;padding:30px 26px 26px;border-radius:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);animation:flIn .8s cubic-bezier(.2,.8,.2,1) .25s both}html.sp-on #flota-login .fl-box{animation-play-state:paused}' +
-        '#flota-login .fl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:0 0 6px}' +
-        '#flota-login .fl-c{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:128px;justify-content:center;padding:18px 12px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:600 15px/1.25 Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:none;width:auto;min-width:0;transition:transform .15s,background .2s,border-color .2s}' +
-        '#flota-login .fl-c:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}#flota-login .fl-c:active{transform:scale(.97)}' +
-        '#flota-login .fl-c.sk{pointer-events:none;opacity:.5;animation:flPulso 1.2s ease-in-out infinite}@keyframes flPulso{50%{opacity:.25}}' +
-        '#flota-login .fl-av{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font:700 19px Sora,Montserrat,sans-serif;color:#fff}' +
-        '#flota-login .fl-nm{min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:center}' +
-        '#flota-login .fl-yo{display:flex;align-items:center;gap:14px;margin:0 0 20px;padding:12px 14px;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);min-width:0}#flota-login .fl-yo .fl-av{width:48px;height:48px;font-size:16px}#flota-login .fl-yo .fl-nm{text-align:left;font:600 17px/1.2 Sora,Montserrat,sans-serif}' +
-        '#flota-login .fl-atras{margin-top:12px;min-height:44px;background:transparent;color:rgba(255,255,255,.75);box-shadow:none;border:1px solid rgba(255,255,255,.22);font-weight:500}' +
+        '#flota-login input{width:100%;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 16px Sora,Montserrat,sans-serif;margin-bottom:16px;outline:0;transition:border-color .2s,background .2s,box-shadow .2s}' +
         '#flota-login input:focus{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(120,170,255,.22)}' +
-        '#flota-login #fl-e{min-height:20px;margin:-2px 0 10px 6px;color:#ff8a92;font-size:13px;font-weight:600}' +
-        '#flota-login button{width:100%;min-height:54px;border:0;border-radius:999px;background:#fff;color:#04152b;font:600 15px Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);transition:transform .15s,opacity .2s}#flota-login button:active{transform:scale(.98)}#flota-login button:disabled{opacity:.6}' +
-        '@keyframes flIn{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}' +
-        '#flota-login form{animation:flIn .8s cubic-bezier(.2,.8,.2,1) .25s both}html.sp-on #flota-login form{animation-play-state:paused}' +
-        '@media (prefers-reduced-motion:reduce){#flota-login form,#flota-login .fl-box{animation:none}}';
+        '#flota-login #fl-e{min-height:20px;margin:-2px 0 10px 6px;color:#ff8a92;font-size:13px;font-weight:600;line-height:1.35}' +
+        '#flota-login #fl-b{width:100%;min-height:54px;border:0;border-radius:999px;background:#fff;color:#04152b;font:600 15px Sora,Montserrat,sans-serif;cursor:pointer;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);transition:transform .15s,opacity .2s}#flota-login #fl-b:active{transform:scale(.98)}#flota-login #fl-b:disabled{opacity:.6}' +
+        '#flota-login .fl-h{margin:14px 6px 0;font-size:12px;line-height:1.4;color:rgba(255,255,255,.5);text-align:center}';
       document.head.appendChild(st);
     }
     var el = document.createElement('div'); el.id = 'flota-login';
-    var cab = '<div class="fl-t"><b>Control</b> de flota</div><div class="fl-by">by <i><s>iNGEN</s><u>IA</u></i></div>';
+    function hero() { return '<div class="fl-top"><img class="fl-ico" src="assets/icon-192.png" alt=""><div class="fl-t"><b>Control</b> de flota</div><div class="fl-by">by <i><s>iNGEN</s><u>IA</u></i></div></div><div class="fl-ruta"><i></i></div>'; }
+    var FOOT = '';
+    var IR = '<span class="fl-go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></span>';
+    var COLS = [];
+    function col() { return ''; }
     function ini(n) { var p = String(n || '').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase(); }
     function paso1() {
-      el.innerHTML = '<div class="fl-box">' + cab + '<p>¿Quién entra?</p><div id="fl-cards" class="fl-cards"><div class="fl-c sk"></div><div class="fl-c sk"></div></div><div id="fl-e">' + esc(msg || '') + '</div></div>';
+      el.innerHTML = '<div class="fl-wrap">' + hero() + '<div class="fl-main"><h2>Elegí tu usuario</h2><p class="fl-lead">Tocá tu nombre y después poné tu clave.</p><div id="fl-cards" class="fl-cards"><div class="fl-c sk"></div></div><div id="fl-e" style="text-align:center">' + esc(msg || '') + '</div><button type="button" class="fl-link" id="fl-man">Escribir mi usuario a mano</button></div></div>' + FOOT;
+      el.querySelector('#fl-man').onclick = function () { msg = ''; textoManual(); };
       var ultimo = ls('flota-usuario') || '';
       llamar('quienes', {}, 'x', 'x').then(function (j) {
         var l = (j.usuarios || []).slice(); if (!l.length) { msg = 'La lista de usuarios llegó vacía.'; textoManual(); return; }
         l.sort(function (x, y) { return (y.usuario === ultimo) - (x.usuario === ultimo) || (x.nombre < y.nombre ? -1 : 1); });
         el.querySelector('#fl-cards').innerHTML = l.map(function (x) {
-          return '<button type="button" class="fl-c" data-u="' + esc(x.usuario) + '" data-n="' + esc(x.nombre) + '"><span class="fl-av">' + esc(ini(x.nombre)) + '</span><span class="fl-nm">' + esc(x.nombre) + '</span></button>';
+          return '<button type="button" class="fl-c" data-u="' + esc(x.usuario) + '" data-n="' + esc(x.nombre) + '"><span class="fl-av">' + esc(ini(x.nombre)) + '</span><span class="fl-nm">' + esc(x.nombre) + '</span>' + IR + '</button>';
         }).join('');
         Array.prototype.forEach.call(el.querySelectorAll('.fl-c[data-u]'), function (c) { c.onclick = function () { claveDe(c.getAttribute('data-u'), c.getAttribute('data-n')); }; });
       }).catch(function (e) { msg = 'No pude traer la lista de usuarios: ' + ((e && e.message) || 'error') + (e && e.code ? ' [' + e.code + ']' : ''); textoManual(); });
     }
     function claveDe(u, nombre) {
-      el.innerHTML = '<form class="fl-box" autocomplete="on">' + cab + '<div class="fl-yo"><span class="fl-av">' + esc(ini(nombre)) + '</span><span class="fl-nm">' + esc(nombre) + '</span></div>' +
+      el.innerHTML = '<div class="fl-wrap">' + hero() + '<div class="fl-main"><form class="fl-card" autocomplete="on"><div class="fl-yo"><span class="fl-av">' + esc(ini(nombre)) + '</span><span class="fl-nm">' + esc(nombre) + '</span></div>' +
         '<input type="text" name="username" autocomplete="username" value="' + esc(u) + '" hidden>' +
         '<label for="fl-c">Clave</label><input id="fl-c" type="password" name="password" autocomplete="current-password">' +
         '<div id="fl-e"></div><button id="fl-b" type="submit">Entrar</button>' +
-        '<button type="button" class="fl-atras" id="fl-at">No soy ' + esc(String(nombre).split(/\s+/)[0]) + '</button>' +
-        '<div class="fl-h" style="margin:14px 6px 0">¿Te olvidaste la clave? Pedile a un administrador que te genere una nueva.</div></form>';
+        '<div class="fl-h">¿Te olvidaste la clave? Pedile a un administrador que te genere una nueva.</div></form>' +
+        '<button type="button" class="fl-link" id="fl-at">No soy ' + esc(String(nombre).split(/\s+/)[0]) + '</button></div></div>' + FOOT;
       enviar(u); el.querySelector('#fl-at').onclick = function () { msg = ''; paso1(); };
       el.querySelector('#fl-c').focus();
     }
     function textoManual() {
-      el.innerHTML = '<form class="fl-box" autocomplete="on">' + cab + '<p>Entrá con tu usuario y tu clave.</p>' +
+      el.innerHTML = '<div class="fl-wrap">' + hero() + '<div class="fl-main"><form class="fl-card" autocomplete="on"><p>Entrá con tu usuario y tu clave.</p>' +
         '<label for="fl-n">Usuario</label><input id="fl-n" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ls('flota-usuario') || '') + '">' +
         '<label for="fl-c">Clave</label><input id="fl-c" type="password" name="password" autocomplete="current-password">' +
-        '<div id="fl-e">' + esc(msg || '') + '</div><button id="fl-b" type="submit">Entrar</button></form>';
+        '<div id="fl-e">' + esc(msg || '') + '</div><button id="fl-b" type="submit">Entrar</button></form></div></div>' + FOOT;
       enviar(null);
     }
     function enviar(fijo) {
@@ -193,10 +207,10 @@
       };
     }
     function paso2() {
-      el.innerHTML = '<form autocomplete="off">' + cab + '<p>Hola, ' + esc(S.nombre || '') + '. Esta clave es temporal: elegí la tuya para seguir. Mínimo 6 caracteres.</p>' +
+      el.innerHTML = '<div class="fl-wrap">' + hero() + '<div class="fl-main"><form class="fl-card" autocomplete="off"><p>Hola, ' + esc(S.nombre || '') + '. Esta clave es temporal: elegí la tuya para seguir. Mínimo 6 caracteres.</p>' +
         '<label for="fl-n1">Clave nueva</label><input id="fl-n1" type="password" autocomplete="new-password">' +
         '<label for="fl-n2">Repetí la clave nueva</label><input id="fl-n2" type="password" autocomplete="new-password">' +
-        '<div id="fl-e"></div><button id="fl-b" type="submit">Guardar y entrar</button></form>';
+        '<div id="fl-e"></div><button id="fl-b" type="submit">Guardar y entrar</button></form></div></div>' + FOOT;
       var f = el.querySelector('form'), e = el.querySelector('#fl-e'), b = el.querySelector('#fl-b');
       el.querySelector('#fl-n1').focus();
       f.onsubmit = async function (ev) {
