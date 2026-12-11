@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="f1222ec515">
+<meta name="flota-build" content="76c318d742">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -764,7 +764,7 @@ body::before { content: ""; position: fixed; width: 520px; height: 520px; border
 .tour-card { position: fixed; pointer-events: auto; width: min(400px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface); color: var(--text);
   border-radius: 24px; padding: 16px 18px 16px; border: 1px solid var(--line);
   box-shadow: 0 28px 70px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.04);
-  transition: left .6s cubic-bezier(.65,0,.35,1), top .6s cubic-bezier(.65,0,.35,1), opacity .3s, transform .45s cubic-bezier(.22,1,.36,1); }
+  transition: opacity .28s, transform .45s cubic-bezier(.22,1,.36,1); }
 .tour-card.hid { opacity: 0; transform: translateY(14px) scale(.97); pointer-events: none; }
 .tc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .tc-step { font: 700 12px/1.2 var(--font-body); color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
@@ -780,8 +780,8 @@ body::before { content: ""; position: fixed; width: 520px; height: 520px; border
 @keyframes tcTap { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(3px) scale(.92); } }
 .tc-nav { display: flex; gap: 10px; margin-top: 14px; }
 .tc-nav .btn { flex: 1; min-height: 46px; justify-content: center; }
-.tour-card .tc-anim > * { animation: tcIn .55s cubic-bezier(.22,1,.36,1) both; }
-.tour-card .tc-anim > *:nth-child(2) { animation-delay: .06s; } .tour-card .tc-anim > *:nth-child(3) { animation-delay: .12s; }
+.tour-card .tc-anim.go > * { animation: tcIn .55s cubic-bezier(.22,1,.36,1) both; }
+.tour-card .tc-anim.go > *:nth-child(2) { animation-delay: .06s; } .tour-card .tc-anim.go > *:nth-child(3) { animation-delay: .12s; }
 @keyframes tcIn { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
 
 .tour-hero { position: fixed; inset: 0; display: grid; place-items: center; padding: 22px; overflow: auto; pointer-events: auto; background: radial-gradient(900px 600px at 80% -10%, rgba(36,110,215,.5), transparent 60%), radial-gradient(700px 500px at 0% 100%, rgba(229,52,61,.22), transparent 60%), rgba(4,17,36,.94); animation: fade .5s both; }
@@ -891,6 +891,8 @@ a.btn { text-decoration: none; }
 .ay-contacto .btn { max-width: 100%; white-space: normal; min-width: 0; }
 .brand .name { min-width: 0; }
 .top .chip-user .nm { max-width: 14ch; }
+
+.tour-spot.snap, .tour-spot.snap::after { transition: none !important; }
 
 /* Mi cuenta + Usuarios */
 .chip-user .who { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 999px; min-width: 0; }
@@ -2248,26 +2250,27 @@ function tourEscudos(r, interactivo) {
   put(sh.t, 0, 0, vw, y0); put(sh.b, 0, y1, vw, vh - y1); put(sh.l, 0, y0, x0, y1 - y0); put(sh.r, x1, y0, vw - x1, y1 - y0);
   if (interactivo) put(sh.c, 0, 0, 0, 0); else put(sh.c, x0, y0, x1 - x0, y1 - y0);
 }
+function tourModalPad() {
+  var st = TOUR.steps[TOUR.i], card = TOUR.el && TOUR.el.querySelector('.tour-card'), ovEl = st && st.modal ? document.querySelector('.ov') : null;
+  if (!ovEl || !card) return;
+  var chm = card.offsetHeight || 230;  /* el cartel va arriba de todo y la hoja se acomoda debajo: nunca se tapan */
+  ovEl.style.boxSizing = 'border-box'; ovEl.style.paddingTop = (chm + 26) + 'px'; ovEl.style.alignItems = 'end';
+  var shEl = ovEl.querySelector('.sheet'); if (shEl) shEl.style.maxHeight = '100%';
+}
 function tourColocar(t) {
   if (!TOUR.el) return;
   var st = TOUR.steps[TOUR.i];
   var card = TOUR.el.querySelector('.tour-card'), spot = TOUR.el.querySelector('.tour-spot');
   var vw = window.innerWidth, vh = window.innerHeight, pad = 8;
-  var modalY = null, ovEl = st && st.modal ? document.querySelector('.ov') : null;
-  if (ovEl) {  /* el cartel va arriba de todo y la hoja se acomoda debajo: nunca se tapan */
-    var chm = card.offsetHeight || 230;
-    ovEl.style.boxSizing = 'border-box'; ovEl.style.paddingTop = (chm + 26) + 'px'; ovEl.style.alignItems = 'end'; modalY = 10;
-    var shEl = ovEl.querySelector('.sheet'); if (shEl) shEl.style.maxHeight = '100%';
-  }
-  var r = t ? t.getBoundingClientRect() : null, hole = null;
+  var modalY = null;
+  if (st && st.modal && document.querySelector('.ov')) { tourModalPad(); modalY = 10; }
+  var r = t ? t.getBoundingClientRect() : null, hole = null, rad = 16;
   if (r) {
     var top = Math.max(8, r.top - pad), bottom = Math.min(vh - 8, r.bottom + pad), left = Math.max(4, r.left - pad), right = Math.min(vw - 4, r.right + pad);
-    var rad = parseFloat(getComputedStyle(t).borderRadius) || 16;
-    spot.style.left = left + 'px'; spot.style.top = top + 'px'; spot.style.width = (right - left) + 'px'; spot.style.height = Math.max(0, bottom - top) + 'px'; spot.style.borderRadius = Math.min(rad + pad, 40) + 'px';
+    rad = parseFloat(getComputedStyle(t).borderRadius) || 16;
     hole = { left: left, top: top, right: right, bottom: bottom };
-  } else { spot.style.left = '50%'; spot.style.top = '50%'; spot.style.width = '0px'; spot.style.height = '0px'; }
-  tourEscudos(hole, !!(st && st.act));
-  var cw = card.offsetWidth || 360, ch = card.offsetHeight || 230, x, y, safe = 12;
+  }
+  var cw = card.offsetWidth || 360, ch = card.offsetHeight || 230, x, y, safe = 12, sobre = false;
   if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
   else if (st && st.modal && modalY != null) { x = (vw - cw) / 2; y = modalY; }
   else if (vw <= 1000) {
@@ -2275,14 +2278,21 @@ function tourColocar(t) {
     var below = vh - r.bottom, above = r.top;
     if (below >= ch + 28) y = Math.min(vh - ch - 14, r.bottom + 18);
     else if (above >= ch + 28) y = Math.max(safe, r.top - ch - 18);
-    else y = vh - ch - 14;
+    else { y = vh - ch - 14; sobre = true; }
   } else {
     x = Math.min(Math.max(16, r.left), vw - cw - 16);
     if (vh - r.bottom >= ch + 30) y = r.bottom + 20;
     else if (r.top >= ch + 30) y = r.top - ch - 20;
     else { y = Math.min(Math.max(16, r.top), vh - ch - 16); x = r.right + 24 + cw < vw ? r.right + 24 : Math.max(16, r.left - cw - 24); }
   }
-  card.style.left = Math.round(x) + 'px'; card.style.top = Math.round(Math.max(10, y)) + 'px';
+  y = Math.max(10, y);
+  /* si el cartel tiene que ir encima de un objetivo muy alto, se resalta solo la parte que queda a la vista */
+  if (hole && sobre && y - 10 > hole.top + 70 && y < hole.bottom) hole.bottom = y - 10;
+  if (hole) {
+    spot.style.left = hole.left + 'px'; spot.style.top = hole.top + 'px'; spot.style.width = (hole.right - hole.left) + 'px'; spot.style.height = Math.max(0, hole.bottom - hole.top) + 'px'; spot.style.borderRadius = Math.min(rad + pad, 40) + 'px';
+  } else { spot.style.left = '50%'; spot.style.top = '50%'; spot.style.width = '0px'; spot.style.height = '0px'; }
+  tourEscudos(hole, !!(st && st.act));
+  card.style.left = Math.round(x) + 'px'; card.style.top = Math.round(y) + 'px';
 }
 async function tourIr(i, dir) {
   if (!TOUR.on || TOUR.busy) return;
@@ -2304,6 +2314,19 @@ async function tourIr(i, dir) {
       return;
     }
     card.classList.add('hid'); spot.classList.remove('on', 'tap');
+    var n = TOUR.steps.filter(function (x) { return !x.hero; }).length, kk = TOUR.steps.slice(0, i + 1).filter(function (x) { return !x.hero; }).length;
+    var secTxt = st.sec && TOUR.sec == null ? ' · ' + SECCIONES[st.sec] : '';
+    /* el cartel nuevo se arma mientras el viejo ya está apagado: nunca se ven dos juntos */
+    await esperar(300);
+    TOUR.i = i;
+    card.innerHTML = '<div class="tc-top"><span class="tc-step">Paso ' + kk + ' de ' + n + esc(secTxt) + '</span><button class="tc-skip" type="button" data-tour="skip">' + (TOUR.sec ? 'Cerrar' : 'Saltar') + '</button></div>' +
+      '<div class="tc-prog"><i style="width:' + ((kk - 1) / n * 100) + '%"></i></div>' +
+      '<div class="tc-anim"><h3>' + esc(st.t) + '</h3><p>' + st.d + '</p>' + (st.probar ? '<div class="tc-try">' + ICO_TAP + '<span>' + esc(st.probar) + '</span></div>' : '') +
+      '<div class="tc-nav">' + (kk > 1 ? '<button class="btn sec" type="button" data-tour="back">Atrás</button>' : '') + '<button class="btn" type="button" data-tour="next">' + (kk === n ? 'Terminar' : 'Siguiente') + '</button></div></div>';
+    var cambia = !!((st.hash && location.hash !== st.hash) || (st.modal && TOUR.modal !== st.modal) || (TOUR.modal && TOUR.modal !== st.modal));
+    if (cambia) {  /* la pantalla va a cambiar: el hueco se esconde (no queda flotando sobre contenido ajeno) y reaparece ya en su lugar */
+      spot.classList.add('snap'); spot.style.left = '50%'; spot.style.top = '50%'; spot.style.width = '0px'; spot.style.height = '0px'; tourEscudos(null, false);
+    }
     // modal de ejemplo: se abre solo si el paso lo pide y se cierra si ya no hace falta
     if (TOUR.modal && TOUR.modal !== st.modal) { cerrarModal(); TOUR.modal = false; await esperar(250); }
     if (st.hash && location.hash !== st.hash) { location.hash = st.hash; await esperar(420); }
@@ -2312,7 +2335,7 @@ async function tourIr(i, dir) {
       if (!v) { TOUR.busy = false; TOUR.i = i; return tourIr(i + dir, dir); }
       if (st.modal === 'lectura') modalLectura(v); else modalService(v);
       try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
-      TOUR.modal = st.modal; await esperar(450);
+      TOUR.modal = st.modal; TOUR.i = i; tourModalPad(); await esperar(450);
     }
     var t = tourTarget(st);
     for (var k = 0; !t && k < 6; k++) { await esperar(150); t = tourTarget(st); }
@@ -2324,14 +2347,10 @@ async function tourIr(i, dir) {
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); await esperar(520);
       t = tourTarget(st) || t;
     }
-    var n = TOUR.steps.filter(function (x) { return !x.hero; }).length, kk = TOUR.steps.slice(0, i + 1).filter(function (x) { return !x.hero; }).length;
-    var secTxt = st.sec && TOUR.sec == null ? ' · ' + SECCIONES[st.sec] : '';
-    card.innerHTML = '<div class="tc-top"><span class="tc-step">Paso ' + kk + ' de ' + n + esc(secTxt) + '</span><button class="tc-skip" type="button" data-tour="skip">' + (TOUR.sec ? 'Cerrar' : 'Saltar') + '</button></div>' +
-      '<div class="tc-prog"><i style="width:' + ((kk - 1) / n * 100) + '%"></i></div>' +
-      '<div class="tc-anim"><h3>' + esc(st.t) + '</h3><p>' + st.d + '</p>' + (st.probar ? '<div class="tc-try">' + ICO_TAP + '<span>' + esc(st.probar) + '</span></div>' : '') +
-      '<div class="tc-nav">' + (kk > 1 ? '<button class="btn sec" type="button" data-tour="back">Atrás</button>' : '') + '<button class="btn" type="button" data-tour="next">' + (kk === n ? 'Terminar' : 'Siguiente') + '</button></div></div>';
     tourColocar(t);
+    void spot.offsetWidth;
     requestAnimationFrame(function () {
+      spot.classList.remove('snap'); var an = card.querySelector('.tc-anim'); if (an) an.classList.add('go');
       var bar = card.querySelector('.tc-prog i'); if (bar) bar.style.width = (kk / n * 100) + '%';
       card.classList.remove('hid'); spot.classList.add('on'); spot.classList.toggle('tap', !!st.act);
     });
