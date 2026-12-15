@@ -33,7 +33,7 @@
 <meta property="og:url" content="https://somosingenia.github.io/control-flota/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<meta name="flota-build" content="22c7327692">
+<meta name="flota-build" content="96faf49088">
 <script src="config.js"></script>
 <script src="login-panel.js"></script>
 <script src="claude-shim.js"></script>
@@ -140,7 +140,7 @@ a { color: var(--accent); }
   .brand .name { display: none; }
   .brand .sep { display: none; }
   .tabbar {
-    display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
     background: var(--tab-bg); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
     border-top: 1px solid var(--top-line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   }
@@ -294,6 +294,17 @@ table.t { width: 100%; border-collapse: collapse; min-width: 880px; }
 .hist li::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
 .hist li.svc::before { border-color: var(--red); }
 .hist b { font-weight: 600; }
+.seg.sg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; width: 100%; } .seg.sg button { padding: 9px 4px; font-size: 13px; white-space: nowrap; min-width: 0; }
+.hg-dia { margin: 22px 4px 8px; font: 700 12px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hg { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.hg li { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 14px; align-items: start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.hg li.svc { border-left: 4px solid var(--red); }
+.hg-hora { font: 600 22px var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+.hg-h { text-decoration: none; }
+.hg-m { font-weight: 800; color: var(--accent); text-decoration: none; }
+.hg-mod { color: var(--muted); font-size: 13px; }
+.hg-c { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.hg-c small { color: var(--muted); font-size: 12.5px; }
 .hist small { display: block; color: var(--muted); font-size: 12px; }
 .rolrow { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin-bottom: 8px; }
 .rolrow h4 { margin: 0; font: 600 14px var(--font-body); }
@@ -451,6 +462,7 @@ body { background: var(--bg-grad); background-attachment: fixed; }
   .tabbar a { padding: 9px 0 8px; border-radius: 999px; gap: 3px; font-size: 11px; position: relative; z-index: 1; transition: color .3s; }
   .tabbar a[aria-current="page"]::before { display: none; }
   .tabbar a[aria-current="page"] { color: #fff; background: none; box-shadow: none; }
+  @media (max-width: 370px) { .tabbar a { font-size: 10px; } .tabbar { left: 8px; right: 8px; padding: 8px 4px; } }
   .tab-pill { position: absolute; z-index: 0; top: 8px; bottom: 8px; left: 0; width: 0; border-radius: 999px; background: linear-gradient(135deg, #f0444d, #d62839); box-shadow: 0 12px 22px -10px rgba(229,52,61,.9); opacity: 0; will-change: transform, width; }
   .tab-pill.lista { opacity: 1; }
   .tab-pill.anima { transition: transform .5s cubic-bezier(.3,1.07,.4,1), width .5s cubic-bezier(.3,1.07,.4,1); }
@@ -1378,6 +1390,7 @@ var ICON = {
   flota: '<svg class="icon" viewBox="0 0 24 24"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
   recorrida: '<svg class="icon" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg>',
   reglas: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  historial: '<svg class="icon" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg>',
   sun: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg class="icon" viewBox="0 0 24 24"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z"/></svg>',
   back: '<svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
@@ -1390,7 +1403,7 @@ var ICON = {
 
 var VISTAS = [
   { id: 'resumen', nombre: 'Resumen' }, { id: 'flota', nombre: 'Flota' },
-  { id: 'recorrida', nombre: 'Recorrida' }, { id: 'reglas', nombre: 'Reglas' }
+  { id: 'recorrida', nombre: 'Recorrida' }, { id: 'historial', nombre: 'Historial' }, { id: 'reglas', nombre: 'Reglas' }
 ];
 
 var PENDIENTES = [
@@ -1403,7 +1416,7 @@ var PENDIENTES = [
 /* ───────── estado ───────── */
 var S = {
   db: null, user: null, vehiculos: [], historial: [], cargando: true, lento: false, error: null, sinDb: false,
-  vista: 'resumen', movil: null, filtro: 'todos', q: '', canWrite: null, yo: null, nombres: {},
+  vista: 'resumen', movil: null, filtro: 'todos', q: '', hf: 'todo', hq: '', canWrite: null, yo: null, nombres: {},
   rec: {}, tema: null, cfgListo: false
 };
 var animar = true;
@@ -1605,7 +1618,7 @@ function fichaControl(v, c, i) {
 
 function histItem(h) {
   var quien = h.uid && S.nombres[h.uid] ? S.nombres[h.uid] : '';
-  var cuando = h.fecha ? fechaCorta(h.fecha) : '';
+  var cuando = h.ts ? fechaCorta(new Date(h.ts).toISOString().slice(0, 10)) === '—' ? '' : (function () { var d = new Date(h.ts); return fechaCorta(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) + ' · ' + horaDe(h.ts) + ' hs'; })() : (h.fecha ? fechaCorta(h.fecha) : '');
   var datos = [];
   if (h.km != null) datos.push(fmt(h.km) + ' km');
   if (h.hs != null) datos.push(fmt(h.hs) + ' hs motor');
@@ -1665,6 +1678,54 @@ function perfilTxt(p) {
   if (p.grua) out.push(r('Service grúa', 'cada ' + fmt(p.grua.hs) + ' hs de grúa'));
   return out.join('') || '<div><dd>Sin controles definidos</dd></div>';
 }
+/* ───────── historial global de cargas (fecha y hora) ───────── */
+function horaDe(ts) { try { return new Date(ts).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return ''; } }
+function diaDe(ts, fechaIso) {
+  var d = ts ? new Date(ts) : (fechaIso ? new Date(fechaIso + 'T12:00:00') : null); if (!d || isNaN(d)) return { k: 'sin', t: 'Sin fecha' };
+  var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  var hoy = hoyISO(), ay = new Date(); ay.setDate(ay.getDate() - 1);
+  var ayer = ay.getFullYear() + '-' + String(ay.getMonth() + 1).padStart(2, '0') + '-' + String(ay.getDate()).padStart(2, '0');
+  var txt; try { txt = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { txt = k; }
+  txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+  return { k: k, t: k === hoy ? 'Hoy · ' + txt : k === ayer ? 'Ayer · ' + txt : txt };
+}
+function vHistorial() {
+  var lista = S.historial.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  var q = S.hq.trim().toLowerCase();
+  var tipos = { lectura: 'Lecturas', service: 'Services', edicion: 'Ediciones' };
+  var porMovil = {}; S.vehiculos.forEach(function (v) { porMovil[v.movil] = v; });
+  function nombreDe(h) { return h.uid && S.nombres[h.uid] ? S.nombres[h.uid] : ''; }
+  lista = lista.filter(function (h) {
+    if (S.hf !== 'todo') { var g = (h.tipo === 'alta' ? 'edicion' : h.tipo); if (g !== S.hf) return false; }
+    if (!q) return true;
+    var v = porMovil[h.movil] || {};
+    return (String(h.movil) + ' ' + (v.modelo || '') + ' ' + nombreDe(h)).toLowerCase().indexOf(q) >= 0;
+  });
+  function b(id, tx) { return '<button type="button" data-hf="' + id + '" aria-pressed="' + (S.hf === id) + '">' + tx + '</button>'; }
+  var barra = '<div class="bar"><div class="seg sg" role="group" aria-label="Filtrar por tipo">' + b('todo', 'Todo') + b('lectura', 'Lecturas') + b('service', 'Services') + b('edicion', 'Ediciones') + '</div>' +
+    '<div class="search"><label class="sr" for="hq">Buscar en el historial</label>' + ICON.search + '<input id="hq" type="search" placeholder="Buscar por móvil, modelo o persona" value="' + esc(S.hq) + '" autocomplete="off"></div></div>';
+  var html = '', ult = null, n = 0;
+  lista.forEach(function (h) {
+    var d = diaDe(h.ts, h.fecha);
+    if (d.k !== ult) { if (ult !== null) html += '</ul>'; html += '<div class="hg-dia">' + esc(d.t) + '</div><ul class="hg">'; ult = d.k; }
+    var v = porMovil[h.movil] || {};
+    var datos = [];
+    if (h.km != null) datos.push(fmt(h.km) + ' km');
+    if (h.hs != null) datos.push(fmt(h.hs) + ' hs motor');
+    if (h.gruaHs != null) datos.push(fmt(h.gruaHs) + ' hs grúa');
+    var titulo = h.tipo === 'service' ? (F.NOMBRES[h.tarea] || 'Service') : h.tipo === 'edicion' ? 'Datos editados' : h.tipo === 'alta' ? 'Vehículo agregado' : 'Lectura';
+    var quien = nombreDe(h);
+    html += '<li class="' + (h.tipo === 'service' ? 'svc' : '') + '"><a class="hg-h" href="#vehiculo-' + esc(h.movil) + '">' + (h.ts ? '<b class="hg-hora">' + esc(horaDe(h.ts)) + '</b>' : '<b class="hg-hora" style="opacity:.4">—</b>') + '</a>' +
+      '<div class="hg-c"><div><a class="hg-m" href="#vehiculo-' + esc(h.movil) + '">' + esc(h.movil) + '</a> <span class="hg-mod">' + esc(v.modelo || '') + '</span></div>' +
+      '<div><b>' + esc(titulo) + '</b>' + (datos.length ? ' · <span class="num">' + esc(datos.join(' · ')) + '</span>' : '') + '</div>' +
+      '<small>' + (quien ? 'Cargó ' + esc(quien) : 'Persona no registrada') + (h.nota ? ' · ' + esc(h.nota) : '') + '</small></div></li>';
+    n++;
+  });
+  if (ult !== null) html += '</ul>';
+  return '<div class="wrap" style="padding-top:26px"><div class="sec-h" style="margin-top:0"><h2>Historial de cargas</h2><span class="ct">' + n + ' ' + (n === 1 ? 'movimiento' : 'movimientos') + '</span></div>' + barra +
+    (n ? html : '<div class="vacio"><b>' + (S.historial.length ? 'Nada con ese filtro' : 'Todavía no hay cargas') + '</b>' + (S.historial.length ? 'Probá con otra búsqueda.' : 'Cada lectura, service o edición que se guarde desde la app va a aparecer acá, con día, hora y quién la hizo.') + '</div>') + '</div>';
+}
+
 function vReglas() {
   var P = F.PERFILES, w = S.canWrite === false ? ' disabled' : '';
   var cards = Object.keys(P).map(function (k) {
@@ -1691,6 +1752,7 @@ function render() {
   else if (S.vista === 'flota') html = vFlota();
   else if (S.vista === 'ficha') html = vFicha();
   else if (S.vista === 'recorrida') html = vRecorrida();
+  else if (S.vista === 'historial') html = vHistorial();
   else if (S.vista === 'reglas') html = vReglas();
   else html = vResumen();
   document.body.dataset.anim = animar ? '1' : '0';
@@ -2180,7 +2242,8 @@ async function guardarRecorrida() {
 
 /* ───────── eventos ───────── */
 document.addEventListener('click', function (e) {
-  var t = e.target.closest ? e.target.closest('[data-filtro],[data-ir],[data-accion]') : null; if (!t) return;
+  var t = e.target.closest ? e.target.closest('[data-filtro],[data-hf],[data-ir],[data-accion]') : null; if (!t) return;
+  if (t.hasAttribute('data-hf')) { S.hf = t.getAttribute('data-hf'); render(); return; }
   if (t.hasAttribute('data-filtro')) { S.filtro = t.getAttribute('data-filtro'); render(); return; }
   if (t.hasAttribute('data-ir')) { location.hash = 'vehiculo-' + t.getAttribute('data-ir'); return; }
   var a = t.getAttribute('data-accion'), v = vehiculo(S.movil);
@@ -2196,6 +2259,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
   var el = e.target;
   if (el.id === 'q') { S.q = el.value; render(); return; }
+  if (el.id === 'hq') { S.hq = el.value; render(); return; }
   if (el.hasAttribute && el.hasAttribute('data-rec')) {
     var m = el.getAttribute('data-rec'), f = el.getAttribute('data-f');
     S.rec[m] = S.rec[m] || {};
@@ -2245,7 +2309,7 @@ iconoTema();
 function ruta() {
   var h = (location.hash || '#resumen').slice(1);
   if (h.indexOf('vehiculo-') === 0) { S.vista = 'ficha'; S.movil = h.slice(9); }
-  else if (['resumen', 'flota', 'recorrida', 'reglas', 'ayuda', 'usuarios'].indexOf(h) >= 0) S.vista = h;
+  else if (['resumen', 'flota', 'recorrida', 'historial', 'reglas', 'ayuda', 'usuarios'].indexOf(h) >= 0) S.vista = h;
   else S.vista = 'resumen';
   animar = true; window.scrollTo(0, 0); render();
   if (S.vista === 'usuarios' && typeof cargarUsuarios === 'function') cargarUsuarios();
@@ -2311,7 +2375,7 @@ async function arrancar() {
    Va dentro del mismo cierre que la app: usa S, F, vehiculo(), abrirModal(), modalLectura(), modalService(), etc. */
 var WSP_NUM = '5493425969853';
 var TOUR = { on: false, i: 0, steps: [], el: null, busy: false, sec: null, modal: false, demo: null, desde: null };
-var SECCIONES = { resumen: 'Resumen', flota: 'Flota', ficha: 'Ficha del vehículo', recorrida: 'Recorrida', reglas: 'Reglas', cierre: 'Ayuda' };
+var SECCIONES = { resumen: 'Resumen', flota: 'Flota', ficha: 'Ficha del vehículo', recorrida: 'Recorrida', historial: 'Historial', reglas: 'Reglas', cierre: 'Ayuda' };
 var ICO_TAP = '<svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 11v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>';
 ICON.help = '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17.2h.01"/></svg>';
 ICON.play = '<svg class="icon" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>';
